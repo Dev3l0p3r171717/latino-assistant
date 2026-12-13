@@ -3,255 +3,316 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d18">
-<title>LATIN AI - Luxury Roman</title>
+<title>LATIN ASSISTANT 3.1</title>
 
 <style>
 :root {
-  --bg:#090d18;
-  --panel:#111a2b;
-  --gold:#c9a45c;
-  --light:#f1dfb5;
-  --muted:#9b9ba4;
+ --bg:#090d18;
+ --panel:#131d2e;
+ --gold:#c9a45c;
+ --light:#f2e5c7;
 }
 * {box-sizing:border-box}
 body {
-  margin:0;
-  background:var(--bg);
-  color:#f5f0e5;
-  font-family:Georgia,serif;
+ margin:0;
+ background:var(--bg);
+ color:#f5f0e5;
+ font-family:Georgia,serif;
 }
 header {
-  text-align:center;
-  padding:28px 15px 20px;
-  border-bottom:1px solid #80683c;
-  background:linear-gradient(145deg,#10192b,#080b12);
+ text-align:center;
+ padding:25px 10px;
+ background:linear-gradient(145deg,#17233a,#080b12);
+ border-bottom:1px solid #80683c;
 }
 .logo {
-  color:var(--gold);
-  font-size:30px;
-  letter-spacing:5px;
-  font-weight:bold;
+ font-size:29px;
+ letter-spacing:3px;
+ color:var(--gold);
+ font-weight:bold;
 }
-.subtitle {
-  color:var(--muted);
-  font-size:11px;
-  letter-spacing:3px;
-  margin-top:8px;
+.sub {
+ font-size:10px;
+ letter-spacing:3px;
+ color:#aaa;
+ margin-top:8px;
 }
-.laurel {color:var(--gold);font-size:23px}
 nav {
-  display:flex;
-  overflow-x:auto;
-  gap:8px;
-  padding:13px;
-  background:#0d1421;
+ display:flex;
+ gap:7px;
+ overflow-x:auto;
+ padding:12px;
+ background:#0d1421;
 }
 nav button {
-  white-space:nowrap;
-  border:1px solid #695638;
-  color:var(--light);
-  background:#141d2d;
-  border-radius:8px;
-  padding:11px 14px;
+ white-space:nowrap;
+ background:#172236;
+ color:var(--light);
+ border:1px solid #80683c;
+ border-radius:8px;
+ padding:11px;
 }
 nav button.active {
-  background:var(--gold);
-  color:#111;
+ background:var(--gold);
+ color:#111;
 }
-main {padding:18px;max-width:750px;margin:auto}
-h2 {color:var(--gold);font-size:22px}
-p {color:#c4c0b7;line-height:1.6}
+main {
+ max-width:760px;
+ margin:auto;
+ padding:17px;
+}
+section {display:none}
+section.active {display:block}
+h2 {color:var(--gold)}
+p {color:#c6c1b6;line-height:1.6}
 .panel {
-  background:var(--panel);
-  border:1px solid #51452f;
-  border-radius:13px;
-  padding:17px;
-  margin:15px 0;
+ background:var(--panel);
+ border:1px solid #5b4b30;
+ border-radius:12px;
+ padding:16px;
+ margin:14px 0;
 }
 textarea,input {
-  width:100%;
-  background:#080e19;
-  color:white;
-  border:1px solid #77613a;
-  border-radius:9px;
-  padding:14px;
-  font-size:16px;
-  margin:10px 0;
+ width:100%;
+ padding:14px;
+ background:#080e19;
+ color:white;
+ border:1px solid #80683c;
+ border-radius:8px;
+ font-size:16px;
+ margin:9px 0;
 }
-textarea {min-height:110px;resize:vertical}
+textarea {min-height:110px}
 .action {
-  width:100%;
-  background:linear-gradient(120deg,#a98038,#e2c47f);
-  color:#101018;
-  border:0;
-  border-radius:9px;
-  padding:14px;
-  font-weight:bold;
-  font-size:15px;
+ width:100%;
+ padding:14px;
+ background:linear-gradient(120deg,#a98038,#e2c47f);
+ border:0;
+ border-radius:8px;
+ font-weight:bold;
+ color:#111;
 }
 .result {
-  white-space:pre-wrap;
-  line-height:1.7;
-  color:#eee2c8;
+ white-space:pre-wrap;
+ line-height:1.7;
+ color:#eee2c8;
 }
-.section {display:none}
-.section.active {display:block}
 .item {
-  padding:13px 0;
-  border-bottom:1px solid #344052;
+ padding:12px 0;
+ border-bottom:1px solid #344052;
 }
 .item strong {color:var(--gold)}
 footer {
-  text-align:center;
-  color:#777;
-  padding:25px;
-  font-size:12px;
+ text-align:center;
+ color:#777;
+ padding:25px;
+ font-size:12px;
 }
 </style>
 </head>
 
 <body>
+
 <header>
-  <div class="laurel">♛ ❧</div>
-  <div class="logo">LATIN AI</div>
-  <div class="subtitle">LUXURY ROMAN • LATIN STUDY SYSTEM</div>
-  <div class="laurel">❧ ♛</div>
+ <div style="color:#c9a45c;font-size:25px">❧ ♛ ❧</div>
+ <div class="logo">LATIN ASSISTANT</div>
+ <div class="sub">LUXURY ROMAN • VERSION 3.1</div>
 </header>
 
 <nav>
-  <button class="active" onclick="show('home',this)">Home</button>
-  <button onclick="show('translate',this)">Traduttore</button>
-  <button onclick="show('grammar',this)">Grammatica</button>
-  <button onclick="show('syntax',this)">Sintassi</button>
-  <button onclick="show('dictionary',this)">Dizionario</button>
-  <button onclick="show('rules',this)">Regole</button>
+ <button class="active" onclick="show('home',this)">Home</button>
+ <button onclick="show('translate',this)">Traduttore</button>
+ <button onclick="show('grammar',this)">Grammatica</button>
+ <button onclick="show('syntax',this)">Sintassi</button>
+ <button onclick="show('dictionary',this)">Dizionario</button>
+ <button onclick="show('rules',this)">Regole</button>
 </nav>
 
 <main>
-<section id="home" class="section active">
-  <h2>Benvenuto in LATIN AI</h2>
-  <p>Un laboratorio digitale dedicato allo studio e alla comprensione della lingua latina.</p>
-  <div class="panel">
-    <h3 style="color:#c9a45c">DISCIPLINA • METODO • CONOSCENZA</h3>
-    <p>Analizza le parole, comprendi le costruzioni e impara a tradurre il latino ragionando sulle regole.</p>
-  </div>
-  <button class="action" onclick="show('translate',document.querySelectorAll('nav button')[1])">INIZIA A TRADURRE</button>
+
+<section id="home" class="active">
+ <h2>Benvenuto in LATIN ASSISTANT</h2>
+ <p>Studia, analizza e comprendi la lingua latina.</p>
+ <div class="panel">
+  <h3 style="color:#c9a45c">DISCIPLINA • METODO • CONOSCENZA</h3>
+  <p>Un assistente per imparare a tradurre attraverso le regole grammaticali.</p>
+ </div>
+ <button class="action" onclick="show('translate',document.querySelectorAll('nav button')[1])">INIZIA</button>
 </section>
 
-<section id="translate" class="section">
-  <h2>Traduttore latino</h2>
-  <p>Inserisci una frase latina da analizzare.</p>
-  <textarea id="sentence" placeholder="Scrivi qui la frase latina..."></textarea>
-  <button class="action" onclick="analyze()">ANALIZZA FRASE</button>
-  <div class="panel">
-    <h3 style="color:#c9a45c">Risultato</h3>
-    <div id="result" class="result">In attesa della frase...</div>
-  </div>
+<section id="translate">
+ <h2>Traduttore latino</h2>
+ <p>Inserisci una frase in latino.</p>
+ <textarea id="sentence" placeholder="Es. Puella rosam amat."></textarea>
+ <button class="action" onclick="analyze()">ANALIZZA FRASE</button>
+ <div class="panel">
+  <h3 style="color:#c9a45c">Analisi</h3>
+  <div id="result" class="result">In attesa della frase...</div>
+ </div>
 </section>
 
-<section id="grammar" class="section">
-  <h2>Analisi grammaticale</h2>
-  <p>La grammatica latina sarà organizzata in moduli progressivi.</p>
-  <div class="panel">
-    <div class="item"><strong>Declinazioni</strong><br>Prima, seconda, terza, quarta e quinta.</div>
-    <div class="item"><strong>Coniugazioni</strong><br>Le quattro coniugazioni e i verbi irregolari.</div>
-    <div class="item"><strong>Aggettivi e pronomi</strong><br>Classi, concordanze e forme.</div>
-    <div class="item"><strong>Verbi</strong><br>Tempi, modi, persone, diatesi e forme nominali.</div>
-  </div>
+<section id="grammar">
+ <h2>Motore grammaticale</h2>
+ <div class="panel">
+  <div class="item"><strong>Prima declinazione</strong><br>-a, -ae, -ae, -am, -a; plurale -ae, -arum, -is, -as, -is.</div>
+  <div class="item"><strong>Seconda declinazione</strong><br>-us, -i, -o, -um, -o; plurale -i, -orum, -is, -os, -is.</div>
+  <div class="item"><strong>Terza declinazione</strong><br>Genitivo singolare in -is; temi e forme variabili.</div>
+  <div class="item"><strong>Quarta declinazione</strong><br>Genitivo singolare in -us.</div>
+  <div class="item"><strong>Quinta declinazione</strong><br>Genitivo singolare in -ei.</div>
+ </div>
 </section>
 
-<section id="syntax" class="section">
-  <h2>Analisi logica e sintassi</h2>
-  <div class="panel">
-    <div class="item"><strong>Elementi della frase</strong><br>Soggetto, predicato e complemento oggetto.</div>
-    <div class="item"><strong>Complementi</strong><br>Specificazione, termine, mezzo, modo, causa, agente e altri.</div>
-    <div class="item"><strong>Costruzioni</strong><br>Ablativo assoluto, infinitive e proposizioni subordinate.</div>
-  </div>
+<section id="syntax">
+ <h2>Analisi logica e sintassi</h2>
+ <div class="panel">
+  <div class="item"><strong>Elementi della frase</strong><br>Soggetto, predicato e complemento oggetto.</div>
+  <div class="item"><strong>Complementi</strong><br>Specificazione, termine, mezzo, modo, causa, agente, compagnia e altri.</div>
+  <div class="item"><strong>Costruzioni</strong><br>Ablativo assoluto, infinitive e subordinate.</div>
+ </div>
 </section>
 
-<section id="dictionary" class="section">
-  <h2>Dizionario latino</h2>
-  <input id="word" placeholder="Cerca una parola latina...">
-  <button class="action" onclick="lookup()">CERCA</button>
-  <div class="panel result" id="dictionaryResult">Scrivi una parola per cercarla.</div>
+<section id="dictionary">
+ <h2>Dizionario latino</h2>
+ <input id="word" placeholder="Scrivi una parola latina">
+ <button class="action" onclick="lookup()">CERCA</button>
+ <div class="panel result" id="dictionaryResult">Ricerca in attesa.</div>
 </section>
 
-<section id="rules" class="section">
-  <h2>Archivio delle regole</h2>
-  <div class="panel">
-    <div class="item"><strong>Le cinque declinazioni</strong><br>Desinenze e riconoscimento dei casi.</div>
-    <div class="item"><strong>Le quattro coniugazioni</strong><br>Tempi, modi e forme verbali.</div>
-    <div class="item"><strong>Concordanza</strong><br>Nome, aggettivo e pronome.</div>
-    <div class="item"><strong>Sintassi dei casi</strong><br>Funzioni e costruzioni.</div>
-    <div class="item"><strong>Proposizioni</strong><br>Coordinazione e subordinazione.</div>
-  </div>
-  <p>Archivio iniziale: aggiungeremo progressivamente regole, eccezioni ed esempi.</p>
+<section id="rules">
+ <h2>Archivio delle regole</h2>
+ <div class="panel">
+  <div class="item"><strong>Declinazioni</strong><br>Desinenze e casi.</div>
+  <div class="item"><strong>Coniugazioni</strong><br>Tempi, modi, persone e voci.</div>
+  <div class="item"><strong>Concordanza</strong><br>Nome, aggettivo e pronome.</div>
+  <div class="item"><strong>Proposizioni</strong><br>Coordinazione e subordinazione.</div>
+ </div>
 </section>
+
 </main>
 
-<footer>LATIN AI • LUXURY ROMAN<br>Versione 3.0</footer>
+<footer>
+ LATIN ASSISTANT • LUXURY ROMAN
+</footer>
 
 <script>
-const dictionary = {
- "et":{meaning:"e",type:"congiunzione coordinante"},
- "matronae":{meaning:"le matrone",type:"nome femminile, prima declinazione; nominativo plurale"},
- "famulae":{meaning:"le serve",type:"nome femminile, prima declinazione; nominativo plurale"},
- "magna":{meaning:"grande",type:"aggettivo da magnus, -a, -um; forma da determinare nel contesto"},
- "peritia":{meaning:"abilità, competenza",type:"nome femminile, prima declinazione"},
- "lanam":{meaning:"la lana",type:"nome femminile, prima declinazione; accusativo singolare"},
- "texebant":{meaning:"tessevano",type:"verbo texo; imperfetto indicativo attivo, terza persona plurale"},
- "puella":{meaning:"la ragazza",type:"nome femminile, prima declinazione"},
- "rosa":{meaning:"la rosa",type:"nome femminile, prima declinazione"},
- "servus":{meaning:"lo schiavo, il servo",type:"nome maschile, seconda declinazione"},
- "dominus":{meaning:"il padrone, il signore",type:"nome maschile, seconda declinazione"},
- "amo":{meaning:"amo",type:"verbo amare; presente indicativo attivo, prima persona singolare"},
- "amat":{meaning:"ama",type:"verbo amare; presente indicativo attivo, terza persona singolare"},
- "amat":{meaning:"ama",type:"verbo amare; presente indicativo attivo, terza persona singolare"},
- "in":{meaning:"in, dentro; verso",type:"preposizione; regge ablativo o accusativo secondo il significato"},
- "a":{meaning:"da",type:"preposizione che regge l'ablativo"},
- "non":{meaning:"non",type:"avverbio di negazione"},
- "sed":{meaning:"ma",type:"congiunzione avversativa"},
- "aut":{meaning:"oppure",type:"congiunzione disgiuntiva"},
- "est":{meaning:"è",type:"verbo sum; presente indicativo, terza persona singolare"},
- "sunt":{meaning:"sono",type:"verbo sum; presente indicativo, terza persona plurale"}
+const nouns = {
+ puella:{lemma:"puella, -ae",decl:1,gender:"femminile",meaning:"ragazza"},
+ rosa:{lemma:"rosa, -ae",decl:1,gender:"femminile",meaning:"rosa"},
+ matrona:{lemma:"matrona, -ae",decl:1,gender:"femminile",meaning:"matrona"},
+ famula:{lemma:"famula, -ae",decl:1,gender:"femminile",meaning:"serva"},
+ dominus:{lemma:"dominus, -i",decl:2,gender:"maschile",meaning:"padrone"},
+ servus:{lemma:"servus, -i",decl:2,gender:"maschile",meaning:"servo"},
+ amicus:{lemma:"amicus, -i",decl:2,gender:"maschile",meaning:"amico"},
+ bellum:{lemma:"bellum, -i",decl:2,gender:"neutro",meaning:"guerra"},
+ rex:{lemma:"rex, regis",decl:3,gender:"maschile",meaning:"re"},
+ civis:{lemma:"civis, civis",decl:3,gender:"maschile/femminile",meaning:"cittadino"},
+ manus:{lemma:"manus, -us",decl:4,gender:"femminile",meaning:"mano"},
+ res:{lemma:"res, rei",decl:5,gender:"femminile",meaning:"cosa"}
 };
 
-function show(id,button){
- document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+const fixed = {
+ et:["e","congiunzione"],
+ sed:["ma","congiunzione"],
+ non:["non","avverbio"],
+ aut:["oppure","congiunzione"],
+ in:["in, dentro, verso","preposizione"],
+ a:["da","preposizione"],
+ est:["è","verbo sum"],
+ sunt:["sono","verbo sum"],
+ amo:["amo","verbo"],
+ amat:["ama","verbo"],
+ texebant:["tessevano","imperfetto indicativo attivo, 3ª plurale"],
+ magna:["grande","aggettivo"],
+ peritia:["abilità, competenza","nome"],
+ lanam:["lana","accusativo singolare"]
+};
+
+function show(id,b) {
+ document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
- if(button)button.classList.add('active');
+ if(b)b.classList.add('active');
 }
 
-function analyze(){
+function identify(word) {
+ if(fixed[word])
+  return {word,meaning:fixed[word][0],analysis:fixed[word][1]};
+
+ if(nouns[word]) {
+  const n=nouns[word];
+  return {
+   word,
+   meaning:n.meaning,
+   analysis:"Lemma: "+n.lemma+"; "+n.decl+"ª declinazione; "+n.gender+". La funzione dipende dal contesto."
+  };
+ }
+
+ const endings=[
+  {e:"arum",c:"genitivo plurale",d:"1ª"},
+  {e:"orum",c:"genitivo plurale",d:"2ª"},
+  {e:"ibus",c:"dativo/ablativo plurale",d:"3ª o 4ª"},
+  {e:"ae",c:"genitivo/dativo singolare o nominativo plurale",d:"1ª"},
+  {e:"am",c:"accusativo singolare",d:"1ª"},
+  {e:"as",c:"accusativo plurale",d:"1ª"},
+  {e:"is",c:"genitivo singolare o dativo/ablativo plurale",d:"3ª"},
+  {e:"os",c:"accusativo plurale",d:"2ª"},
+  {e:"um",c:"accusativo singolare o nominativo/accusativo neutro",d:"2ª"},
+  {e:"us",c:"nominativo singolare o genitivo singolare",d:"2ª"},
+  {e:"i",c:"genitivo singolare o nominativo plurale",d:"2ª"},
+  {e:"a",c:"nominativo/ablativo singolare o nominativo plurale neutro",d:"1ª"}
+ ];
+
+ const match=endings.find(x=>word.endsWith(x.e));
+
+ if(match) {
+  return {
+   word,
+   meaning:"da determinare",
+   analysis:"Possibile desinenza: "+match.e+"; "+match.c+". Possibile riferimento alla "+match.d+" declinazione. Analisi non certa senza lemma e contesto."
+  };
+ }
+
+ return {
+  word,
+  meaning:"non riconosciuto",
+  analysis:"Forma non ancora presente nel dizionario."
+ };
+}
+
+function analyze() {
  const sentence=document.getElementById('sentence').value.trim();
- const output=document.getElementById('result');
- if(!sentence){output.textContent="Inserisci prima una frase.";return;}
+ if(!sentence) {
+  document.getElementById('result').textContent="Inserisci una frase.";
+  return;
+ }
+
  const words=sentence.toLowerCase().replace(/[.,;:!?]/g,"").split(/\s+/);
- let lines=[];
- words.forEach(w=>{
-  const entry=dictionary[w];
-  if(entry){
-   lines.push(w.toUpperCase()+"\nSignificato: "+entry.meaning+"\nAnalisi: "+entry.type);
-  } else {
-   lines.push(w.toUpperCase()+"\nForma non ancora riconosciuta nel dizionario.\nServe un'analisi morfologica più approfondita.");
-  }
+
+ const out=words.map(w=>{
+  const a=identify(w);
+  return a.word.toUpperCase()+"\nSignificato: "+a.meaning+"\nAnalisi: "+a.analysis;
  });
- output.textContent=lines.join("\n\n")+"\n\nNOTA: questa versione riconosce solo le forme registrate. La traduzione completa e l'analisi del periodo saranno sviluppate nel motore grammaticale.";
+
+ document.getElementById('result').textContent=
+  out.join("\n\n")+
+  "\n\nNOTA: il motore è in sviluppo. Le desinenze possono essere ambigue e non bastano da sole per tradurre una frase completa.";
 }
 
-function lookup(){
+function lookup() {
  const w=document.getElementById('word').value.trim().toLowerCase();
- const entry=dictionary[w];
- document.getElementById('dictionaryResult').textContent=entry?
- "Parola: "+w+"\nSignificato: "+entry.meaning+"\nAnalisi: "+entry.type:
- "Parola non ancora presente nel dizionario.";
+ if(!w) {
+  document.getElementById('dictionaryResult').textContent="Scrivi una parola.";
+  return;
+ }
+ const a=identify(w);
+ document.getElementById('dictionaryResult').textContent=
+  "Parola: "+a.word+"\nSignificato: "+a.meaning+"\nAnalisi: "+a.analysis;
 }
 </script>
+
 </body>
 </html>
 
 
- 
