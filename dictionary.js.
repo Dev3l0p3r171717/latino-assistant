@@ -1,0 +1,264 @@
+
+/*
+ LATIN AI — DICTIONARY
+ Dizionario latino-italiano
+ Versione iniziale
+*/
+
+window.LEX = {
+
+  // PREPOSIZIONI
+  "a": ["da", "a, ab", "Preposizione", "Regge l'ablativo"],
+  "ab": ["da", "a, ab", "Preposizione", "Regge l'ablativo"],
+  "ad": ["a, verso", "ad", "Preposizione", "Regge l'accusativo"],
+  "ante": ["prima di, davanti a", "ante", "Preposizione", "Regge l'accusativo"],
+  "apud": ["presso", "apud", "Preposizione", "Regge l'accusativo"],
+  "cum": ["con", "cum", "Preposizione", "Regge l'ablativo"],
+  "de": ["da, riguardo a", "de", "Preposizione", "Regge l'ablativo"],
+  "e": ["da, fuori da", "e, ex", "Preposizione", "Regge l'ablativo"],
+  "ex": ["da, fuori da", "e, ex", "Preposizione", "Regge l'ablativo"],
+  "in": ["in, verso", "in", "Preposizione", "Con ablativo indica stato in luogo; con accusativo moto a luogo"],
+  "inter": ["fra, tra", "inter", "Preposizione", "Regge l'accusativo"],
+  "per": ["per, attraverso", "per", "Preposizione", "Regge l'accusativo"],
+  "post": ["dopo, dietro", "post", "Preposizione", "Regge l'accusativo"],
+  "pro": ["a favore di, davanti a", "pro", "Preposizione", "Regge l'ablativo"],
+  "sine": ["senza", "sine", "Preposizione", "Regge l'ablativo"],
+  "sub": ["sotto", "sub", "Preposizione", "Regge ablativo o accusativo"],
+  "super": ["sopra", "super", "Preposizione", "Regge ablativo o accusativo"],
+
+  // CONGIUNZIONI
+  "et": ["e", "et", "Congiunzione", "Congiunzione coordinante"],
+  "atque": ["e, e inoltre", "atque", "Congiunzione", "Congiunzione coordinante"],
+  "ac": ["e", "ac", "Congiunzione", "Congiunzione coordinante"],
+  "sed": ["ma", "sed", "Congiunzione", "Congiunzione avversativa"],
+  "aut": ["oppure", "aut", "Congiunzione", "Congiunzione disgiuntiva"],
+  "vel": ["oppure", "vel", "Congiunzione", "Congiunzione disgiuntiva"],
+  "neque": ["e non, né", "neque", "Congiunzione", "Congiunzione coordinante"],
+  "nec": ["né", "nec", "Congiunzione", "Congiunzione coordinante"],
+  "nam": ["infatti", "nam", "Congiunzione", "Congiunzione esplicativa"],
+  "enim": ["infatti", "enim", "Congiunzione", "Congiunzione esplicativa"],
+  "quia": ["perché", "quia", "Congiunzione", "Congiunzione causale"],
+  "quod": ["perché, che", "quod", "Congiunzione", "Congiunzione"],
+  "si": ["se", "si", "Congiunzione", "Congiunzione condizionale"],
+  "ut": ["come, affinché, che", "ut", "Congiunzione", "Il significato dipende dal contesto"],
+
+  // AVVERBI
+  "semper": ["sempre", "semper", "Avverbio", "Invariabile"],
+  "saepe": ["spesso", "saepe", "Avverbio", "Invariabile"],
+  "nunc": ["ora", "nunc", "Avverbio", "Invariabile"],
+  "olim": ["un tempo", "olim", "Avverbio", "Invariabile"],
+  "heri": ["ieri", "heri", "Avverbio", "Invariabile"],
+  "hodie": ["oggi", "hodie", "Avverbio", "Invariabile"],
+  "cras": ["domani", "cras", "Avverbio", "Invariabile"],
+  "bene": ["bene", "bene", "Avverbio", "Invariabile"],
+  "male": ["male", "male", "Avverbio", "Invariabile"],
+  "magnopere": ["molto", "magnopere", "Avverbio", "Invariabile"],
+  "diu": ["a lungo", "diu", "Avverbio", "Invariabile"],
+  "tandem": ["finalmente", "tandem", "Avverbio", "Invariabile"],
+  "non": ["non", "non", "Avverbio", "Invariabile"],
+  "quoque": ["anche", "quoque", "Avverbio", "Invariabile"],
+  "ita": ["così", "ita", "Avverbio", "Invariabile"],
+
+  // NOMI — PRIMA DECLINAZIONE
+  "puella": ["ragazza", "puella, -ae", "Nome femminile", "Prima declinazione"],
+  "puellae": ["della ragazza; alla ragazza; le ragazze", "puella, -ae", "Nome femminile", "Genitivo o dativo singolare; nominativo o vocativo plurale"],
+  "puellam": ["la ragazza", "puella, -ae", "Nome femminile", "Accusativo singolare"],
+  "puellarum": ["delle ragazze", "puella, -ae", "Nome femminile", "Genitivo plurale"],
+  "puellis": ["alle ragazze; dalle ragazze", "puella, -ae", "Nome femminile", "Dativo o ablativo plurale"],
+  "matrona": ["matrona", "matrona, -ae", "Nome femminile", "Prima declinazione"],
+  "matronae": ["della matrona; alla matrona; le matrone", "matrona, -ae", "Nome femminile", "Genitivo o dativo singolare; nominativo o vocativo plurale"],
+  "matronam": ["la matrona", "matrona, -ae", "Nome femminile", "Accusativo singolare"],
+  "famula": ["serva", "famula, -ae", "Nome femminile", "Prima declinazione"],
+  "famulae": ["della serva; alla serva; le serve", "famula, -ae", "Nome femminile", "Genitivo o dativo singolare; nominativo o vocativo plurale"],
+  "famulas": ["le serve", "famula, -ae", "Nome femminile", "Accusativo plurale"],
+  "familia": ["famiglia", "familia, -ae", "Nome femminile", "Prima declinazione"],
+  "familiae": ["della famiglia; alla famiglia; le famiglie", "familia, -ae", "Nome femminile", "Genitivo o dativo singolare; nominativo o vocativo plurale"],
+  "familiam": ["la famiglia", "familia, -ae", "Nome femminile", "Accusativo singolare"],
+  "rosa": ["rosa", "rosa, -ae", "Nome femminile", "Prima declinazione"],
+  "rosas": ["le rose", "rosa, -ae", "Nome femminile", "Accusativo plurale"],
+  "rosarum": ["delle rose", "rosa, -ae", "Nome femminile", "Genitivo plurale"],
+  "villa": ["villa, casa di campagna", "villa, -ae", "Nome femminile", "Prima declinazione"],
+  "villae": ["della villa; alla villa; le ville", "villa, -ae", "Nome femminile", "Genitivo o dativo singolare; nominativo o vocativo plurale"],
+  "villam": ["la villa", "villa, -ae", "Nome femminile", "Accusativo singolare"],
+  "terra": ["terra", "terra, -ae", "Nome femminile", "Prima declinazione"],
+  "terris": ["alle terre; dalle terre", "terra, -ae", "Nome femminile", "Dativo o ablativo plurale"],
+  "vita": ["vita", "vita, -ae", "Nome femminile", "Prima declinazione"],
+  "vitae": ["della vita; alla vita; le vite", "vita, -ae", "Nome femminile", "Genitivo o dativo singolare; nominativo o vocativo plurale"],
+  "lanam": ["la lana", "lana, -ae", "Nome femminile", "Accusativo singolare"],
+  "peritia": ["abilità, esperienza, competenza", "peritia, -ae", "Nome femminile", "Nominativo o ablativo singolare"],
+  "peritiae": ["dell'abilità; alle abilità", "peritia, -ae", "Nome femminile", "Genitivo o dativo singolare"],
+  "ignaviam": ["l'inerzia, l'ignavia", "ignavia, -ae", "Nome femminile", "Accusativo singolare"],
+  "pigritiam": ["la pigrizia", "pigritia, -ae", "Nome femminile", "Accusativo singolare"],
+  "avaritiam": ["l'avarizia", "avaritia, -ae", "Nome femminile", "Accusativo singolare"],
+  "luxuriam": ["il lusso, la dissolutezza", "luxuria, -ae", "Nome femminile", "Accusativo singolare"],
+  "victima": ["vittima", "victima, -ae", "Nome femminile", "Prima declinazione"],
+  "victimas": ["le vittime", "victima, -ae", "Nome femminile", "Accusativo plurale"],
+  "cella": ["stanza, cella", "cella, -ae", "Nome femminile", "Prima declinazione"],
+  "cellae": ["della stanza; alla stanza; le stanze", "cella, -ae", "Nome femminile", "Genitivo o dativo singolare; nominativo o vocativo plurale"],
+  "cella": ["stanza, cella", "cella, -ae", "Nome femminile", "Prima declinazione"],
+
+  // NOMI — SECONDA DECLINAZIONE
+  "servus": ["servo", "servus, -i", "Nome maschile", "Seconda declinazione"],
+  "servi": ["del servo; i servi", "servus, -i", "Nome maschile", "Genitivo singolare o nominativo plurale"],
+  "servum": ["il servo", "servus, -i", "Nome maschile", "Accusativo singolare"],
+  "servorum": ["dei servi", "servus, -i", "Nome maschile", "Genitivo plurale"],
+  "dominus": ["padrone, signore", "dominus, -i", "Nome maschile", "Seconda declinazione"],
+  "domini": ["del padrone; i padroni", "dominus, -i", "Nome maschile", "Genitivo singolare o nominativo plurale"],
+  "amicus": ["amico", "amicus, -i", "Nome maschile", "Seconda declinazione"],
+  "amicum": ["l'amico", "amicus, -i", "Nome maschile", "Accusativo singolare"],
+  "bellum": ["guerra", "bellum, -i", "Nome neutro", "Seconda declinazione"],
+  "donum": ["dono", "donum, -i", "Nome neutro", "Seconda declinazione"],
+  "dona": ["i doni", "donum, -i", "Nome neutro", "Nominativo o accusativo plurale"],
+  "cibarium": ["vivero, alimento", "cibarium, -i", "Nome neutro", "Seconda declinazione"],
+  "cibaria": ["i viveri, le provviste", "cibarium, -i", "Nome neutro", "Nominativo o accusativo plurale"],
+  "templum": ["tempio", "templum, -i", "Nome neutro", "Seconda declinazione"],
+  "templa": ["i templi", "templum, -i", "Nome neutro", "Nominativo o accusativo plurale"],
+  "oppidum": ["cittadina fortificata", "oppidum, -i", "Nome neutro", "Seconda declinazione"],
+
+  // NOMI — TERZA DECLINAZIONE
+  "rex": ["re", "rex, regis", "Nome maschile", "Terza declinazione"],
+  "regis": ["del re", "rex, regis", "Nome maschile", "Genitivo singolare"],
+  "regem": ["il re", "rex, regis", "Nome maschile", "Accusativo singolare"],
+  "mater": ["madre", "mater, matris", "Nome femminile", "Terza declinazione"],
+  "matris": ["della madre", "mater, matris", "Nome femminile", "Genitivo singolare"],
+  "patrem": ["il padre", "pater, patris", "Nome maschile", "Accusativo singolare"],
+  "pater": ["padre", "pater, patris", "Nome maschile", "Terza declinazione"],
+  "civitas": ["cittadinanza, stato", "civitas, civitatis", "Nome femminile", "Terza declinazione"],
+  "urbem": ["la città", "urbs, urbis", "Nome femminile", "Accusativo singolare"],
+  "urbs": ["città", "urbs, urbis", "Nome femminile", "Terza declinazione"],
+  "miles": ["soldato", "miles, militis", "Nome maschile", "Terza declinazione"],
+  "milites": ["i soldati", "miles, militis", "Nome maschile", "Nominativo o accusativo plurale"],
+
+  // NOMI — QUARTA E QUINTA DECLINAZIONE
+  "manus": ["mano", "manus, -us", "Nome femminile", "Quarta declinazione"],
+  "manum": ["la mano", "manus, -us", "Nome femminile", "Accusativo singolare"],
+  "res": ["cosa, fatto", "res, rei", "Nome femminile", "Quinta declinazione"],
+  "rei": ["della cosa; alla cosa", "res, rei", "Nome femminile", "Genitivo o dativo singolare"],
+  "rem": ["la cosa", "res, rei", "Nome femminile", "Accusativo singolare"],
+  "diem": ["il giorno", "dies, diei", "Nome maschile/femminile", "Accusativo singolare"],
+
+  // AGGETTIVI
+  "magnus": ["grande", "magnus, -a, -um", "Aggettivo", "Prima classe"],
+  "magna": ["grande", "magnus, -a, -um", "Aggettivo", "Femminile nominativo o ablativo singolare"],
+  "magnae": ["grandi; della grande", "magnus, -a, -um", "Aggettivo", "Femminile genitivo o dativo singolare; nominativo plurale"],
+  "magnam": ["grande", "magnus, -a, -um", "Aggettivo", "Femminile accusativo singolare"],
+  "magnae": ["grandi", "magnus, -a, -um", "Aggettivo", "Femminile nominativo plurale"],
+  "bonus": ["buono", "bonus, -a, -um", "Aggettivo", "Prima classe"],
+  "bona": ["buona", "bonus, -a, -um", "Aggettivo", "Femminile nominativo o ablativo singolare"],
+  "bonam": ["buona", "bonus, -a, -um", "Aggettivo", "Femminile accusativo singolare"],
+  "bonae": ["buone", "bonus, -a, -um", "Aggettivo", "Femminile nominativo plurale"],
+  "malus": ["cattivo", "malus, -a, -um", "Aggettivo", "Prima classe"],
+  "longinquus": ["lontano", "longinquus, -a, -um", "Aggettivo", "Prima classe"],
+  "longinquis": ["lontani; a persone lontane", "longinquus, -a, -um", "Aggettivo", "Dativo o ablativo plurale maschile/neutro"],
+  "domesticus": ["domestico", "domesticus, -a, -um", "Aggettivo", "Prima classe"],
+  "domestica": ["domestica", "domesticus, -a, -um", "Aggettivo", "Femminile nominativo o ablativo singolare"],
+  "primus": ["primo", "primus, -a, -um", "Aggettivo", "Numerale ordinale"],
+  "multus": ["molto", "multus, -a, -um", "Aggettivo", "Prima classe"],
+  "omnis": ["tutto, ogni", "omnis, -e", "Aggettivo", "Seconda classe"],
+
+  // PRONOMI
+  "ego": ["io", "ego", "Pronome personale", "Prima persona singolare"],
+  "tu": ["tu", "tu", "Pronome personale", "Seconda persona singolare"],
+  "nos": ["noi", "nos", "Pronome personale", "Prima persona plurale"],
+  "vos": ["voi", "vos", "Pronome personale", "Seconda persona plurale"],
+  "is": ["egli, lui; questo", "is, ea, id", "Pronome", "Pronome dimostrativo"],
+  "ea": ["ella; questa", "is, ea, id", "Pronome", "Pronome dimostrativo"],
+  "id": ["esso; questo", "is, ea, id", "Pronome", "Pronome dimostrativo"],
+  "qui": ["che, il quale", "qui, quae, quod", "Pronome", "Pronome relativo"],
+  "quae": ["che; le quali", "qui, quae, quod", "Pronome", "Forma ambigua secondo il contesto"],
+  "quod": ["che; il quale", "qui, quae, quod", "Pronome", "Può essere anche congiunzione"],
+
+  // VERBI — FORME FREQUENTI
+  "sum": ["sono", "sum, es, esse, fui", "Verbo", "Presente indicativo, prima persona singolare"],
+  "es": ["sei", "sum, es, esse, fui", "Verbo", "Presente indicativo, seconda persona singolare"],
+  "est": ["è", "sum, es, esse, fui", "Verbo", "Presente indicativo, terza persona singolare"],
+  "sumus": ["siamo", "sum, es, esse, fui", "Verbo", "Presente indicativo, prima persona plurale"],
+  "estis": ["siete", "sum, es, esse, fui", "Verbo", "Presente indicativo, seconda persona plurale"],
+  "sunt": ["sono", "sum, es, esse, fui", "Verbo", "Presente indicativo, terza persona plurale"],
+  "eram": ["ero", "sum, es, esse, fui", "Verbo", "Imperfetto indicativo, prima persona singolare"],
+  "eras": ["eri", "sum, es, esse, fui", "Verbo", "Imperfetto indicativo, seconda persona singolare"],
+  "erat": ["era", "sum, es, esse, fui", "Verbo", "Imperfetto indicativo, terza persona singolare"],
+  "eramus": ["eravamo", "sum, es, esse, fui", "Verbo", "Imperfetto indicativo, prima persona plurale"],
+  "eratis": ["eravate", "sum, es, esse, fui", "Verbo", "Imperfetto indicativo, seconda persona plurale"],
+  "erant": ["erano", "sum, es, esse, fui", "Verbo", "Imperfetto indicativo, terza persona plurale"],
+
+  "amo": ["amo", "amo, amas, amare, amavi, amatum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "amas": ["ami", "amo, amas, amare, amavi, amatum", "Verbo", "Presente indicativo, seconda persona singolare"],
+  "amat": ["ama", "amo, amas, amare, amavi, amatum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "amant": ["amano", "amo, amas, amare, amavi, amatum", "Verbo", "Presente indicativo, terza persona plurale"],
+  "amabam": ["amavo", "amo, amas, amare, amavi, amatum", "Verbo", "Imperfetto indicativo, prima persona singolare"],
+  "amabat": ["amava", "amo, amas, amare, amavi, amatum", "Verbo", "Imperfetto indicativo, terza persona singolare"],
+
+  "porto": ["porto", "porto, portas, portare, portavi, portatum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "portat": ["porta", "porto, portas, portare, portavi, portatum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "portant": ["portano", "porto, portas, portare, portavi, portatum", "Verbo", "Presente indicativo, terza persona plurale"],
+  "portabat": ["portava", "porto, portas, portare, portavi, portatum", "Verbo", "Imperfetto indicativo, terza persona singolare"],
+  "portabant": ["portavano", "porto, portas, portare, portavi, portatum", "Verbo", "Imperfetto indicativo, terza persona plurale"],
+
+  "texo": ["intreccio, tesso", "texo, texis, texere, texui, textum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "texis": ["intrecci, tessi", "texo, texis, texere, texui, textum", "Verbo", "Presente indicativo, seconda persona singolare"],
+  "texit": ["intreccia, tesse", "texo, texis, texere, texui, textum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "texunt": ["intrecciano, tessono", "texo, texis, texere, texui, textum", "Verbo", "Presente indicativo, terza persona plurale"],
+  "texebat": ["intrecciava, tesseva", "texo, texis, texere, texui, textum", "Verbo", "Imperfetto indicativo, terza persona singolare"],
+  "texebant": ["intrecciavano, tessevano", "texo, texis, texere, texui, textum", "Verbo", "Imperfetto indicativo, terza persona plurale"],
+
+  "disco": ["imparo", "disco, discis, discere, didici", "Verbo", "Presente indicativo, prima persona singolare"],
+  "discis": ["impari", "disco, discis, discere, didici", "Verbo", "Presente indicativo, seconda persona singolare"],
+  "discimus": ["impariamo", "disco, discis, discere, didici", "Verbo", "Presente indicativo, prima persona plurale"],
+  "discunt": ["imparano", "disco, discis, discere, didici", "Verbo", "Presente indicativo, terza persona plurale"],
+
+  "immolo": ["sacrifico", "immolo, immolas, immolare, immolavi, immolatum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "immolas": ["sacrifichi", "immolo, immolas, immolare, immolavi, immolatum", "Verbo", "Presente indicativo, seconda persona singolare"],
+  "immolat": ["sacrifica", "immolo, immolas, immolare, immolavi, immolatum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "immolant": ["sacrificano", "immolo, immolas, immolare, immolavi, immolatum", "Verbo", "Presente indicativo, terza persona plurale"],
+  "immolabat": ["sacrificava", "immolo, immolas, immolare, immolavi, immolatum", "Verbo", "Imperfetto indicativo, terza persona singolare"],
+
+  "paro": ["preparo", "paro, paras, parare, paravi, paratum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "parat": ["prepara", "paro, paras, parare, paravi, paratum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "parant": ["preparano", "paro, paras, parare, paravi, paratum", "Verbo", "Presente indicativo, terza persona plurale"],
+  "parabat": ["preparava", "paro, paras, parare, paravi, paratum", "Verbo", "Imperfetto indicativo, terza persona singolare"],
+  "parabant": ["preparavano", "paro, paras, parare, paravi, paratum", "Verbo", "Imperfetto indicativo, terza persona plurale"],
+
+  "servo": ["custodisco, salvo", "servo, servas, servare, servavi, servatum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "servat": ["custodisce, salva", "servo, servas, servare, servavi, servatum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "servant": ["custodiscono, salvano", "servo, servas, servare, servavi, servatum", "Verbo", "Presente indicativo, terza persona plurale"],
+  "servabat": ["custodiva, salvava", "servo, servas, servare, servavi, servatum", "Verbo", "Imperfetto indicativo, terza persona singolare"],
+  "servabant": ["custodivano, salvavano", "servo, servas, servare, servavi, servatum", "Verbo", "Imperfetto indicativo, terza persona plurale"],
+  "servabantur": ["erano custoditi, erano custodite", "servo, servas, servare, servavi, servatum", "Verbo", "Imperfetto indicativo passivo, terza persona plurale"],
+
+  "damno": ["condanno", "damno, damnas, damnare, damnavi, damnatum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "damnat": ["condanna", "damno, damnas, damnare, damnavi, damnatum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "damnabat": ["condannava", "damno, damnas, damnare, damnavi, damnatum", "Verbo", "Imperfetto indicativo, terza persona singolare"],
+
+  "expleo": ["completo, riempio", "expleo, exples, explere, explevi, expletum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "explebat": ["completava, riempiva", "expleo, exples, explere, explevi, expletum", "Verbo", "Imperfetto indicativo, terza persona singolare"],
+  "explebatur": ["era completato, era completata", "expleo, exples, explere, explevi, expletum", "Verbo", "Imperfetto indicativo passivo, terza persona singolare"],
+
+  "venio": ["vengo", "venio, venis, venire, veni, ventum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "venit": ["viene", "venio, venis, venire, veni, ventum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "veniunt": ["vengono", "venio, venis, venire, veni, ventum", "Verbo", "Presente indicativo, terza persona plurale"],
+
+  "video": ["vedo", "video, vides, videre, vidi, visum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "videt": ["vede", "video, vides, videre, vidi, visum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "vident": ["vedono", "video, vides, videre, vidi, visum", "Verbo", "Presente indicativo, terza persona plurale"],
+
+  "habeo": ["ho", "habeo, habes, habere, habui, habitum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "habet": ["ha", "habeo, habes, habere, habui, habitum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "habent": ["hanno", "habeo, habes, habere, habui, habitum", "Verbo", "Presente indicativo, terza persona plurale"],
+
+  "lego": ["leggo", "lego, legis, legere, legi, lectum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "legit": ["legge", "lego, legis, legere, legi, lectum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "legunt": ["leggono", "lego, legis, legere, legi, lectum", "Verbo", "Presente indicativo, terza persona plurale"],
+
+  "audio": ["ascolto", "audio, audis, audire, audivi, auditum", "Verbo", "Presente indicativo, prima persona singolare"],
+  "audit": ["ascolta", "audio, audis, audire, audivi, auditum", "Verbo", "Presente indicativo, terza persona singolare"],
+  "audiunt": ["ascoltano", "audio, audis, audire, audivi, auditum", "Verbo", "Presente indicativo, terza persona plurale"]
+};
+
+// Ricerca semplice nel dizionario
+window.searchLatinWord = function(word) {
+  const key = word.toLowerCase().trim();
+  return window.LEX[key] || null;
+};
+
+console.log("LATIN AI: dizionario caricato", Object.keys(window.LEX).length, "voci");
