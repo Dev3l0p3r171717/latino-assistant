@@ -3,337 +3,258 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080e1d">
 <title>LATIN AI</title>
-
 <style>
-:root {
-  --bg:#080e1d;
-  --panel:#111b30;
-  --panel2:#17243b;
-  --gold:#d8b568;
-  --gold2:#f0d99c;
-  --text:#f4f1e9;
-  --muted:#9ba8bd;
-  --line:#293751;
-  --green:#77c69b;
+:root{
+--bg:#080e1d;--panel:#111b30;--panel2:#17243b;
+--gold:#d8b568;--gold2:#f0d99c;--text:#f4f1e9;
+--muted:#9ba8bd;--line:#293751;--green:#77c69b
 }
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-}
-header {
-  padding:25px 20px 20px;
-  background:linear-gradient(140deg,#111d34,#080e1d);
-  border-bottom:1px solid var(--line);
-}
-.logo {
-  color:var(--gold);
-  font-size:29px;
-  font-weight:800;
-  letter-spacing:3px;
-}
-.subtitle {
-  color:var(--muted);
-  font-size:12px;
-  letter-spacing:2px;
-  margin-top:6px;
-}
-main {
-  max-width:850px;
-  margin:auto;
-  padding:18px;
-}
-nav {
-  display:flex;
-  gap:8px;
-  overflow-x:auto;
-  padding:5px 0 16px;
-}
-nav button {
-  white-space:nowrap;
-  border:1px solid var(--line);
-  background:var(--panel);
-  color:var(--muted);
-  padding:11px 15px;
-  border-radius:12px;
-  cursor:pointer;
-}
-nav button.active {
-  background:var(--gold);
-  color:#111827;
-  border-color:var(--gold);
-  font-weight:bold;
-}
-.page {display:none}
-.page.active {display:block}
-.card {
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:17px;
-  padding:19px;
-  margin-bottom:15px;
-}
-h2 {
-  color:var(--gold2);
-  font-size:19px;
-  margin-top:0;
-}
-h3 {
-  color:var(--gold);
-  font-size:15px;
-}
-p {line-height:1.55}
-.small {color:var(--muted);font-size:13px}
-input,textarea,select {
-  width:100%;
-  background:#080f1e;
-  color:var(--text);
-  border:1px solid var(--line);
-  border-radius:11px;
-  padding:14px;
-  margin:7px 0 12px;
-  font-size:15px;
-  outline:none;
-}
-input:focus,textarea:focus {
-  border-color:var(--gold);
-}
-textarea {
-  min-height:115px;
-  resize:vertical;
-}
-.action {
-  background:linear-gradient(135deg,#e5c77e,#b38a43);
-  color:#111827;
-  border:0;
-  padding:13px 19px;
-  border-radius:11px;
-  font-weight:bold;
-  cursor:pointer;
-}
-.secondary {
-  background:var(--panel2);
-  color:var(--gold2);
-  border:1px solid var(--line);
-  padding:10px 14px;
-  border-radius:10px;
-  cursor:pointer;
-}
-.result {
-  background:#0b1425;
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:15px;
-  margin-top:14px;
-  line-height:1.6;
-  overflow-wrap:anywhere;
-}
-.word {
-  padding:12px 0;
-  border-bottom:1px solid var(--line);
-}
-.word:last-child {border:0}
-.gold {color:var(--gold2)}
-.tag {
-  display:inline-block;
-  background:#26334a;
-  color:var(--gold2);
-  padding:4px 8px;
-  border-radius:6px;
-  font-size:11px;
-  margin:3px;
-}
-footer {
-  text-align:center;
-  color:var(--muted);
-  padding:25px;
-  font-size:11px;
-}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
-  gap:10px;
-}
-.tile {
-  background:var(--panel2);
-  border:1px solid var(--line);
-  padding:14px;
-  border-radius:12px;
-}
-.tile strong {color:var(--gold2)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:25px 20px 20px;background:linear-gradient(140deg,#111d34,#080e1d);border-bottom:1px solid var(--line)}
+.logo{color:var(--gold);font-size:29px;font-weight:800;letter-spacing:3px}
+.subtitle{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:6px}
+main{max-width:900px;margin:auto;padding:18px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:5px 0 16px}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:11px 15px;border-radius:12px;cursor:pointer}
+nav button.active{background:var(--gold);color:#111827;border-color:var(--gold);font-weight:bold}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:19px;margin-bottom:15px}
+h2{color:var(--gold2);font-size:19px;margin-top:0}
+h3{color:var(--gold);font-size:15px}
+p{line-height:1.55}
+.small{color:var(--muted);font-size:13px}
+input,textarea,select{width:100%;background:#080f1e;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:14px;margin:7px 0 12px;font-size:15px;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:115px;resize:vertical}
+.action{background:linear-gradient(135deg,#e5c77e,#b38a43);color:#111827;border:0;padding:13px 19px;border-radius:11px;font-weight:bold;cursor:pointer}
+.secondary{background:var(--panel2);color:var(--gold2);border:1px solid var(--line);padding:10px 14px;border-radius:10px;cursor:pointer}
+.result{background:#0b1425;border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:14px;line-height:1.6;overflow-wrap:anywhere}
+.word{padding:12px 0;border-bottom:1px solid var(--line)}
+.word:last-child{border:0}
+.gold{color:var(--gold2)}
+.tag{display:inline-block;background:#26334a;color:var(--gold2);padding:4px 8px;border-radius:6px;font-size:11px;margin:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.tile{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:12px}
+.tile strong{color:var(--gold2)}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="logo">LATIN AI</div>
-  <div class="subtitle">IL TUO ASSISTENTE DI LATINO</div>
+ <div class="logo">LATIN AI</div>
+ <div class="subtitle">IL TUO ASSISTENTE DI LATINO</div>
 </header>
-
 <main>
-
 <nav>
-  <button class="active" onclick="showPage('translator',this)">Traduttore</button>
-  <button onclick="showPage('dictionary',this)">Dizionario</button>
-  <button onclick="showPage('grammar',this)">Grammatica</button>
-  <button onclick="showPage('verbs',this)">Paradigmi</button>
-  <button onclick="showPage('about',this)">Info</button>
+ <button class="active" onclick="showPage('translator',this)">Traduttore</button>
+ <button onclick="showPage('dictionary',this)">Dizionario</button>
+ <button onclick="showPage('grammar',this)">Grammatica</button>
+ <button onclick="showPage('verbs',this)">Paradigmi</button>
+ <button onclick="showPage('about',this)">Info</button>
 </nav>
 
 <section id="translator" class="page active">
-  <div class="card">
-    <h2>Traduttore latino</h2>
-    <p class="small">Inserisci una frase in latino per ottenere una prima analisi delle parole.</p>
-    <textarea id="latinText" placeholder="Scrivi qui la tua frase latina..."></textarea>
-    <button class="action" onclick="translateText()">ANALIZZA FRASE</button>
-    <div id="translationResult"></div>
-  </div>
+ <div class="card">
+  <h2>Traduttore latino</h2>
+  <p class="small">Inserisci una frase latina per analizzarla parola per parola.</p>
+  <textarea id="latinText" placeholder="Es. Matronae et famulae magna peritia lanam texebant."></textarea>
+  <button class="action" onclick="translateText()">ANALIZZA FRASE</button>
+  <div id="translationResult"></div>
+ </div>
 </section>
 
 <section id="dictionary" class="page">
-  <div class="card">
-    <h2>Dizionario latino</h2>
-    <p class="small">Cerca una parola o una forma flessa.</p>
-    <input id="dictionaryInput" placeholder="Es. matronae, immolare, rosa...">
-    <button class="action" onclick="searchWord()">CERCA</button>
-    <div id="dictionaryResult"></div>
-  </div>
+ <div class="card">
+  <h2>Dizionario latino</h2>
+  <p class="small">Cerca un lemma o una forma flessa.</p>
+  <input id="dictionaryInput" placeholder="Es. matronae, immolare, texebant...">
+  <button class="action" onclick="searchWord()">CERCA</button>
+  <div id="dictionaryResult"></div>
+ </div>
 </section>
 
 <section id="grammar" class="page">
-  <div class="card">
-    <h2>Grammatica latina</h2>
-    <input id="grammarSearch" placeholder="Cerca un argomento..." oninput="filterGrammar()">
-    <div id="grammarList"></div>
-  </div>
+ <div class="card">
+  <h2>Grammatica latina</h2>
+  <input id="grammarSearch" placeholder="Cerca un argomento..." oninput="filterGrammar()">
+  <div id="grammarList"></div>
+ </div>
 </section>
 
 <section id="verbs" class="page">
-  <div class="card">
-    <h2>Paradigmi verbali</h2>
-    <p class="small">Inserisci un verbo latino all'infinito.</p>
-    <input id="verbInput" placeholder="Es. amare, monere, legere...">
-    <button class="action" onclick="showParadigm()">MOSTRA PARADIGMA</button>
-    <div id="verbResult"></div>
-  </div>
+ <div class="card">
+  <h2>Paradigmi verbali</h2>
+  <p class="small">Inserisci un infinito latino per visualizzare il presente indicativo.</p>
+  <input id="verbInput" placeholder="Es. amare, monere, legere, audire, esse">
+  <button class="action" onclick="showParadigm()">MOSTRA PARADIGMA</button>
+  <div id="verbResult"></div>
+ </div>
 </section>
 
 <section id="about" class="page">
-  <div class="card">
-    <h2>LATIN AI</h2>
-    <p>Un assistente digitale per lo studio della lingua latina.</p>
-    <div class="grid">
-      <div class="tile"><strong>Traduttore</strong><p class="small">Analisi delle parole</p></div>
-      <div class="tile"><strong>Dizionario</strong><p class="small">Ricerca dei lemmi</p></div>
-      <div class="tile"><strong>Grammatica</strong><p class="small">Regole e costrutti</p></div>
-      <div class="tile"><strong>Paradigmi</strong><p class="small">Coniugazioni verbali</p></div>
-    </div>
-    <p class="small">Versione offline. Il dizionario e il riconoscimento delle forme sono ancora ampliabili: le analisi automatiche non sostituiscono la verifica del contesto.</p>
+ <div class="card">
+  <h2>LATIN AI</h2>
+  <p>Assistente digitale per lo studio della lingua latina.</p>
+  <div class="grid">
+   <div class="tile"><strong>Traduttore</strong><p class="small">Analisi delle parole</p></div>
+   <div class="tile"><strong>Dizionario</strong><p class="small">Lemmi e forme flesse</p></div>
+   <div class="tile"><strong>Grammatica</strong><p class="small">Regole e costrutti</p></div>
+   <div class="tile"><strong>Paradigmi</strong><p class="small">Coniugazioni verbali</p></div>
   </div>
+  <hr>
+  <p class="small">Versione offline. Il riconoscimento automatico propone analisi possibili: il contesto della frase è necessario per scegliere quella corretta.</p>
+ </div>
 </section>
-
 </main>
-
 <footer>LATIN AI · STUDIO DEL LATINO</footer>
 
 <script>
 const LEX = {
-  "et":["et","e","Congiunzione"],
-  "sed":["sed","ma","Congiunzione"],
-  "aut":["aut","oppure","Congiunzione"],
-  "non":["non","non","Avverbio"],
-  "semper":["semper","sempre","Avverbio"],
-  "bene":["bene","bene","Avverbio"],
-  "magnus":["magnus, -a, -um","grande","Aggettivo"],
-  "magna":["magnus, -a, -um","grande","Aggettivo"],
-  "magnae":["magnus, -a, -um","grande","Aggettivo"],
-  "bonus":["bonus, -a, -um","buono","Aggettivo"],
-  "bona":["bonus, -a, -um","buona","Aggettivo"],
-  "pulchra":["pulcher, pulchra, pulchrum","bella","Aggettivo"],
-  "pulchras":["pulcher, pulchra, pulchrum","belle","Aggettivo"],
-  "matrona":["matrona, -ae","matrona","Nome"],
-  "matronae":["matrona, -ae","matrone / della matrona / alla matrona","Nome"],
-  "famula":["famula, -ae","serva","Nome"],
-  "famulae":["famula, -ae","serve / della serva / alla serva","Nome"],
-  "famulis":["famulus, -i","ai servi / dai servi","Nome"],
-  "lana":["lana, -ae","lana","Nome"],
-  "lanam":["lana, -ae","la lana","Nome"],
-  "rosa":["rosa, -ae","rosa","Nome"],
-  "rosas":["rosa, -ae","le rose","Nome"],
-  "puella":["puella, -ae","ragazza","Nome"],
-  "puellae":["puella, -ae","ragazze / della ragazza / alla ragazza","Nome"],
-  "agricola":["agricola, -ae","contadino","Nome"],
-  "agricolae":["agricola, -ae","contadini / del contadino / al contadino","Nome"],
-  "villa":["villa, -ae","villa","Nome"],
-  "villae":["villa, -ae","ville / della villa / alla villa","Nome"],
-  "vita":["vita, -ae","vita","Nome"],
-  "familia":["familia, -ae","famiglia","Nome"],
-  "familiae":["familia, -ae","famiglie / della famiglia / alla famiglia","Nome"],
-  "cibaria":["cibarium, -i","viveri, provviste","Nome"],
-  "victimas":["victima, -ae","le vittime","Nome"],
-  "servus":["servus, -i","servo","Nome"],
-  "servi":["servus, -i","servi / del servo","Nome"],
-  "dominus":["dominus, -i","padrone","Nome"],
-  "domina":["domina, -ae","padrona","Nome"],
-  "deabus":["dea, -ae","alle dee / dalle dee","Nome"],
-  "divitiae":["divitiae, -arum","ricchezze","Nome"],
-  "terris":["terra, -ae","alle terre / dalle terre","Nome"],
-  "romam":["Roma, -ae","a Roma","Nome"],
-  "peritia":["peritia, -ae","abilità, competenza","Nome"],
-  "ignaviam":["ignavia, -ae","ignavia, inerzia","Nome"],
-  "pigritiam":["pigritia, -ae","pigrizia","Nome"],
-  "avaritiam":["avaritia, -ae","avarizia","Nome"],
-  "luxuriam":["luxuria, -ae","lusso, dissolutezza","Nome"],
-  "in":["in","in, dentro","Preposizione"],
-  "a":["a, ab","da","Preposizione"],
-  "ab":["a, ab","da","Preposizione"],
-  "cum":["cum","con","Preposizione"],
-  "ad":["ad","verso, presso","Preposizione"],
-  "ex":["ex, e","da, fuori da","Preposizione"],
-  "pro":["pro","a favore di, davanti a","Preposizione"],
-  "ego":["ego","io","Pronome"],
-  "tu":["tu","tu","Pronome"],
-  "nos":["nos","noi","Pronome"],
-  "vos":["vos","voi","Pronome"],
-  "is":["is, ea, id","egli, ella, esso","Pronome"],
-  "qui":["qui, quae, quod","che, il quale","Pronome"],
-  "quae":["qui, quae, quod","che, le quali","Pronome"],
-  "quod":["qui, quae, quod","che, il quale","Pronome"],
-  "sum":["sum, esse, fui","essere","Verbo"],
-  "est":["sum, esse, fui","è","Verbo"],
-  "sunt":["sum, esse, fui","sono","Verbo"],
-  "erat":["sum, esse, fui","era","Verbo"],
-  "erant":["sum, esse, fui","erano","Verbo"],
-  "esse":["sum, esse, fui","essere","Verbo"],
-  "amo":["amo, amas, amare, amavi, amatum","amo","Verbo"],
-  "amat":["amo, amas, amare, amavi, amatum","ama","Verbo"],
-  "amabant":["amo, amas, amare, amavi, amatum","amavano","Verbo"],
-  "immolare":["immolo, immolas, immolare, immolavi, immolatum","sacrificare","Verbo"],
-  "immolabat":["immolo, immolas, immolare, immolavi, immolatum","sacrificava","Verbo"],
-  "texebant":["texo, texis, texere, texui, textum","tessevano","Verbo"],
-  "laborabat":["laboro, laboras, laborare, laboravi, laboratum","lavorava","Verbo"],
-  "colligebant":["colligo, colligis, colligere, collegi, collectum","raccoglievano","Verbo"],
-  "servabantur":["servo, servas, servare, servavi, servatum","erano custodite","Verbo"],
-  "damnabat":["damno, damnas, damnare, damnavi, damnatum","condannava","Verbo"],
-  "explebatur":["expleo, exples, explere, explevi, expletum","era completata","Verbo"]
+et:["et","e","Congiunzione"],sed:["sed","ma","Congiunzione"],
+aut:["aut","oppure","Congiunzione"],neque:["neque","e non","Congiunzione"],
+non:["non","non","Avverbio"],semper:["semper","sempre","Avverbio"],
+bene:["bene","bene","Avverbio"],magnopere:["magnopere","molto","Avverbio"],
+in:["in","in, dentro","Preposizione"],a:["a, ab","da","Preposizione"],
+ab:["a, ab","da","Preposizione"],ad:["ad","verso, presso","Preposizione"],
+cum:["cum","con","Preposizione"],ex:["ex, e","da, fuori da","Preposizione"],
+de:["de","da, riguardo a","Preposizione"],per:["per","attraverso","Preposizione"],
+pro:["pro","a favore di","Preposizione"],sine:["sine","senza","Preposizione"],
+ego:["ego","io","Pronome"],tu:["tu","tu","Pronome"],
+nos:["nos","noi","Pronome"],vos:["vos","voi","Pronome"],
+qui:["qui, quae, quod","che, il quale","Pronome"],
+quae:["qui, quae, quod","che, le quali","Pronome"],
+quod:["qui, quae, quod","che, il quale","Pronome"],
+is:["is, ea, id","egli, ella, esso","Pronome"],
+ea:["is, ea, id","ella, quella","Pronome"],
+id:["is, ea, id","esso, quello","Pronome"],
+hic:["hic, haec, hoc","questo","Pronome"],
+haec:["hic, haec, hoc","questa","Pronome"],
+hoc:["hic, haec, hoc","questo","Pronome"],
+
+matrona:["matrona, -ae","matrona","Nome"],
+matronae:["matrona, -ae","le matrone / della matrona / alla matrona","Nome"],
+matronam:["matrona, -ae","la matrona","Nome"],
+matronas:["matrona, -ae","le matrone","Nome"],
+famula:["famula, -ae","serva","Nome"],
+famulae:["famula, -ae","le serve / della serva / alla serva","Nome"],
+famulam:["famula, -ae","la serva","Nome"],
+famulas:["famula, -ae","le serve","Nome"],
+famulis:["famulus, -i","ai servi / dai servi","Nome"],
+lana:["lana, -ae","lana","Nome"],
+lanam:["lana, -ae","la lana","Nome"],
+rosas:["rosa, -ae","le rose","Nome"],
+rosa:["rosa, -ae","rosa","Nome"],
+puella:["puella, -ae","ragazza","Nome"],
+puellae:["puella, -ae","le ragazze / della ragazza / alla ragazza","Nome"],
+puellam:["puella, -ae","la ragazza","Nome"],
+puellas:["puella, -ae","le ragazze","Nome"],
+agricola:["agricola, -ae","contadino","Nome"],
+agricolae:["agricola, -ae","i contadini / del contadino / al contadino","Nome"],
+agricolam:["agricola, -ae","il contadino","Nome"],
+villa:["villa, -ae","villa","Nome"],
+villae:["villa, -ae","le ville / della villa / alla villa","Nome"],
+villam:["villa, -ae","la villa","Nome"],
+familia:["familia, -ae","famiglia","Nome"],
+familiae:["familia, -ae","le famiglie / della famiglia / alla famiglia","Nome"],
+cibaria:["cibarium, -i","viveri, provviste","Nome"],
+victimas:["victima, -ae","le vittime","Nome"],
+victima:["victima, -ae","vittima","Nome"],
+servus:["servus, -i","servo","Nome"],
+servi:["servus, -i","i servi / del servo","Nome"],
+servum:["servus, -i","il servo","Nome"],
+dominus:["dominus, -i","padrone","Nome"],
+domina:["domina, -ae","padrona","Nome"],
+deabus:["dea, -ae","alle dee / dalle dee","Nome"],
+divitiae:["divitiae, -arum","ricchezze","Nome"],
+terris:["terra, -ae","alle terre / dalle terre","Nome"],
+romam:["Roma, -ae","a Roma","Nome"],
+peritia:["peritia, -ae","abilità, competenza","Nome"],
+ignaviam:["ignavia, -ae","ignavia, inerzia","Nome"],
+pigritiam:["pigritia, -ae","pigrizia","Nome"],
+avaritiam:["avaritia, -ae","avarizia","Nome"],
+luxuriam:["luxuria, -ae","lusso, dissolutezza","Nome"],
+cellam:["cella, -ae","la stanza","Nome"],
+cella:["cella, -ae","stanza","Nome"],
+
+magnus:["magnus, -a, -um","grande","Aggettivo"],
+magna:["magnus, -a, -um","grande","Aggettivo"],
+magnae:["magnus, -a, -um","grandi / della grande","Aggettivo"],
+magnam:["magnus, -a, -um","grande","Aggettivo"],
+magnum:["magnus, -a, -um","grande","Aggettivo"],
+magni:["magnus, -a, -um","grandi / del grande","Aggettivo"],
+magnis:["magnus, -a, -um","grandi","Aggettivo"],
+bonus:["bonus, -a, -um","buono","Aggettivo"],
+bona:["bonus, -a, -um","buona","Aggettivo"],
+bonam:["bonus, -a, -um","buona","Aggettivo"],
+bonum:["bonus, -a, -um","buono","Aggettivo"],
+pulcher:["pulcher, pulchra, pulchrum","bello","Aggettivo"],
+pulchra:["pulcher, pulchra, pulchrum","bella","Aggettivo"],
+pulchras:["pulcher, pulchra, pulchrum","belle","Aggettivo"],
+domestica:["domesticus, -a, -um","domestica","Aggettivo"],
+domesticae:["domesticus, -a, -um","domestiche","Aggettivo"],
+longinquis:["longinquus, -a, -um","lontani / a persone lontane","Aggettivo"],
+
+sum:["sum, esse, fui","essere","Verbo"],
+esse:["sum, esse, fui","essere","Verbo"],
+est:["sum, esse, fui","è","Verbo"],
+sunt:["sum, esse, fui","sono","Verbo"],
+erat:["sum, esse, fui","era","Verbo"],
+erant:["sum, esse, fui","erano","Verbo"],
+erunt:["sum, esse, fui","saranno / furono","Verbo"],
+amo:["amo, amas, amare, amavi, amatum","amo","Verbo"],
+amat:["amo, amas, amare, amavi, amatum","ama","Verbo"],
+amamus:["amo, amas, amare, amavi, amatum","amiamo","Verbo"],
+amant:["amo, amas, amare, amavi, amatum","amano","Verbo"],
+amabat:["amo, amas, amare, amavi, amatum","amava","Verbo"],
+amabant:["amo, amas, amare, amavi, amatum","amavano","Verbo"],
+immolare:["immolo, immolas, immolare, immolavi, immolatum","sacrificare","Verbo"],
+immolat:["immolo, immolas, immolare, immolavi, immolatum","sacrifica","Verbo"],
+immolabat:["immolo, immolas, immolare, immolavi, immolatum","sacrificava","Verbo"],
+immolabant:["immolo, immolas, immolare, immolavi, immolatum","sacrificavano","Verbo"],
+texebant:["texo, texis, texere, texui, textum","tessevano","Verbo"],
+texebat:["texo, texis, texere, texui, textum","tesseva","Verbo"],
+laborabat:["laboro, laboras, laborare, laboravi, laboratum","lavorava","Verbo"],
+laborabant:["laboro, laboras, laborare, laboravi, laboratum","lavoravano","Verbo"],
+colligebant:["colligo, colligis, colligere, collegi, collectum","raccoglievano","Verbo"],
+servabantur:["servo, servas, servare, servavi, servatum","erano custodite","Verbo"],
+damnabat:["damno, damnas, damnare, damnavi, damnatum","condannava","Verbo"],
+explebatur:["expleo, exples, explere, explevi, expletum","era completata","Verbo"],
+monet:["moneo, mones, monere, monui, monitum","ammonisce","Verbo"],
+legit:["lego, legis, legere, legi, lectum","legge","Verbo"],
+audit:["audio, audis, audire, audivi, auditum","ascolta","Verbo"]
 };
 
-const GRAMMAR = [
-["Le cinque declinazioni","I nomi latini si dividono in cinque declinazioni, riconoscibili principalmente dal genitivo singolare."],
+const VERBS = {
+amare:{conj:1,stem:"am",translation:"amare",principal:"amo, amas, amare, amavi, amatum"},
+laudare:{conj:1,stem:"laud",translation:"lodare",principal:"laudo, laudas, laudare, laudavi, laudatum"},
+laborare:{conj:1,stem:"labor",translation:"lavorare",principal:"laboro, laboras, laborare, laboravi, laboratum"},
+immolare:{conj:1,stem:"immol",translation:"sacrificare",principal:"immolo, immolas, immolare, immolavi, immolatum"},
+monere:{conj:2,stem:"mon",translation:"ammonire",principal:"moneo, mones, monere, monui, monitum"},
+videre:{conj:2,stem:"vid",translation:"vedere",principal:"video, vides, videre, vidi, visum"},
+legere:{conj:3,stem:"leg",translation:"leggere",principal:"lego, legis, legere, legi, lectum"},
+texere:{conj:3,stem:"tex",translation:"tessere",principal:"texo, texis, texere, texui, textum"},
+colligere:{conj:3,stem:"collig",translation:"raccogliere",principal:"colligo, colligis, colligere, collegi, collectum"},
+audire:{conj:4,stem:"aud",translation:"ascoltare",principal:"audio, audis, audire, audivi, auditum"},
+servare:{conj:1,stem:"serv",translation:"custodire",principal:"servo, servas, servare, servavi, servatum"},
+damnare:{conj:1,stem:"damn",translation:"condannare",principal:"damno, damnas, damnare, damnavi, damnatum"},
+explere:{conj:2,stem:"expl",translation:"completare",principal:"expleo, exples, explere, explevi, expletum"}
+};
+
+const GRAMMAR=[
+["Le cinque declinazioni","I nomi latini si dividono in cinque declinazioni, riconoscibili dal genitivo singolare."],
 ["Prima declinazione","Genitivo singolare in -ae. Esempio: rosa, rosae. È prevalentemente femminile."],
 ["Seconda declinazione","Genitivo singolare in -i. Comprende nomi maschili, femminili e neutri."],
-["Terza declinazione","Genitivo singolare in -is. Comprende nomi di generi diversi."],
+["Terza declinazione","Genitivo singolare in -is. Comprende nomi di tutti e tre i generi."],
 ["Quarta declinazione","Genitivo singolare in -us. Esempio: manus, manus."],
 ["Quinta declinazione","Genitivo singolare in -ei. Esempio: res, rei."],
 ["Nominativo","È il caso del soggetto e della parte nominale del predicato."],
 ["Genitivo","Indica spesso specificazione e appartenenza."],
-["Dativo","Indica spesso il termine, cioè la persona o cosa a cui è destinato qualcosa."],
+["Dativo","Indica spesso il termine, cioè a chi è destinata un'azione."],
 ["Accusativo","Indica spesso il complemento oggetto e il moto a luogo."],
 ["Vocativo","È il caso usato per chiamare o invocare qualcuno."],
 ["Ablativo","Può indicare mezzo, modo, causa, compagnia, agente e altri complementi."],
@@ -341,24 +262,24 @@ const GRAMMAR = [
 ["Seconda coniugazione","Comprende verbi con infinito in -ere con e lunga: monere."],
 ["Terza coniugazione","Comprende verbi con infinito in -ere con e breve: legere."],
 ["Quarta coniugazione","Comprende verbi con infinito in -ire: audire."],
-["Presente indicativo","Indica un'azione presente. Esempio: amo = amo."],
-["Imperfetto indicativo","Indica un'azione passata durativa o abituale. Spesso si riconosce da -ba-."],
+["Presente indicativo","Indica un'azione presente."],
+["Imperfetto indicativo","Indica un'azione passata durativa o abituale. Spesso presenta -ba-."],
 ["Futuro semplice","Indica un'azione futura. Le desinenze cambiano secondo la coniugazione."],
 ["Perfetto","Indica un'azione compiuta nel passato."],
 ["Piuccheperfetto","Indica un'azione avvenuta prima di un'altra nel passato."],
-["Passivo","Il soggetto subisce l'azione espressa dal verbo."],
-["Attivo","Il soggetto compie l'azione espressa dal verbo."],
-["Participio","È una forma nominale del verbo e può avere valore verbale e aggettivale."],
-["Infinito","È una forma indefinita del verbo. Esempi: amare, monere, legere, audire."],
-["Complemento d'agente","Indica da chi è compiuta l'azione in una frase passiva; spesso è introdotto da a o ab + ablativo."],
-["Complemento di causa efficiente","Indica ciò da cui è causata un'azione passiva; si trova in ablativo senza a o ab."],
-["Complemento di mezzo","Indica lo strumento con cui si compie un'azione; generalmente ablativo semplice."],
+["Voce attiva","Il soggetto compie l'azione espressa dal verbo."],
+["Voce passiva","Il soggetto subisce l'azione espressa dal verbo."],
+["Infinito","È una forma indefinita del verbo: amare, monere, legere, audire."],
+["Participio","È una forma nominale del verbo con valore verbale e aggettivale."],
+["Complemento d'agente","Indica da chi è compiuta l'azione passiva; a o ab + ablativo."],
+["Causa efficiente","Indica ciò da cui è causata un'azione passiva; ablativo semplice."],
+["Complemento di mezzo","Indica lo strumento con cui si compie un'azione; ablativo semplice."],
 ["Complemento di modo","Indica il modo in cui si svolge un'azione."],
-["Complemento di stato in luogo","Indica dove si svolge un'azione. Spesso in + ablativo."],
-["Moto a luogo","Indica verso dove ci si dirige. Spesso ad o in + accusativo."],
-["Moto da luogo","Indica da dove ci si allontana. Spesso a, ab, e, ex o de + ablativo."],
-["Moto per luogo","Indica attraverso quale luogo avviene il movimento. Per + accusativo."],
-["Sum","È il verbo essere. È irregolare e può fungere da copula o da predicato verbale."],
+["Stato in luogo","Indica dove si svolge un'azione; spesso in + ablativo."],
+["Moto a luogo","Indica verso dove ci si dirige; spesso ad o in + accusativo."],
+["Moto da luogo","Indica da dove ci si allontana; a, ab, e, ex o de + ablativo."],
+["Moto per luogo","Indica attraverso quale luogo avviene il movimento; per + accusativo."],
+["Sum","È il verbo essere. È irregolare e può fungere da copula o predicato verbale."],
 ["Aggettivi della prima classe","Seguono generalmente la prima e la seconda declinazione: bonus, bona, bonum."],
 ["Aggettivi della seconda classe","Seguono la terza declinazione."],
 ["Congiunzioni","Collegano parole o proposizioni. Esempi: et = e; sed = ma; aut = oppure."],
@@ -366,145 +287,165 @@ const GRAMMAR = [
 ["Ablativo assoluto","Costruzione formata generalmente da un nome e un participio in ablativo."],
 ["Cum + congiuntivo","Può introdurre una proposizione narrativa, causale o concessiva."],
 ["Accusativo con infinito","Costruzione in cui il soggetto dell'infinitiva è in accusativo."],
-["Consecutio temporum","Regola i rapporti temporali tra la proposizione principale e la subordinata."]
+["Consecutio temporum","Regola i rapporti temporali tra principale e subordinata."]
 ];
 
-function showPage(id,btn) {
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  btn.classList.add("active");
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ btn.classList.add("active");
+}
+function cleanWord(w){
+ return w.toLowerCase().replace(/[.,;:!?()[\]"]/g,"").trim();
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function cleanWord(w) {
-  return w.toLowerCase().replace(/[.,;:!?()[\]"]/g,"").trim();
-}
-
-function lookup(w) {
-  const key=cleanWord(w);
-  if(LEX[key]) return {lemma:LEX[key][0],meaning:LEX[key][1],type:LEX[key][2]};
-  return recognizeForm(key);
-}
-
-function recognizeForm(w) {
-  const endings=[
-    ["ebant","imperfetto indicativo, 3ª plurale"],
-    ["abant","imperfetto indicativo, 3ª plurale"],
-    ["ebat","imperfetto indicativo, 3ª singolare"],
-    ["abat","imperfetto indicativo, 3ª singolare"],
-    ["antur","presente indicativo passivo, 3ª plurale"],
-    ["atur","presente indicativo passivo, 3ª singolare"],
-    ["untur","presente indicativo passivo, 3ª plurale"],
-    ["itur","presente indicativo passivo, 3ª singolare"],
-    ["amus","presente indicativo, 1ª plurale"],
-    ["atis","presente indicativo, 2ª plurale"],
-    ["ant","presente indicativo, 3ª plurale"],
-    ["ent","presente indicativo, 3ª plurale"],
-    ["unt","presente indicativo, 3ª plurale"],
-    ["are","infinito presente, possibile I coniugazione"],
-    ["ere","infinito presente, possibile II o III coniugazione"],
-    ["ire","infinito presente, possibile IV coniugazione"]
-  ];
-  for(const [end,desc] of endings) {
-    if(w.endsWith(end) && w.length>end.length+1) {
-      return {
-        lemma:"Da verificare",
-        meaning:"Significato da determinare",
-        type:"Possibile forma verbale",
-        note:desc+"; riconoscimento basato sulla desinenza, non certo."
-      };
-    }
-  }
-  return null;
-}
-
-function translateText() {
-  const text=document.getElementById("latinText").value.trim();
-  const out=document.getElementById("translationResult");
-  if(!text) {
-    out.innerHTML="<div class='result'>Inserisci una frase latina.</div>";
-    return;
-  }
-  const words=text.split(/\s+/);
-  let translated=[];
-  let analysis=[];
-  words.forEach(original=>{
-    const found=lookup(original);
-    if(found) {
-      translated.push(found.meaning);
-      analysis.push(`<div class="word"><strong class="gold">${original}</strong><br>
-      Lemma: ${found.lemma}<br>
-      Significato: ${found.meaning}<br>
-      Categoria: ${found.type}
-      ${found.note ? "<br>"+found.note : ""}</div>`);
-    } else {
-      translated.push("["+cleanWord(original)+"?]");
-      analysis.push(`<div class="word"><strong class="gold">${original}</strong><br>
-      Non presente nel dizionario incorporato. Analisi non disponibile.</div>`);
-    }
-  });
-  out.innerHTML=`
-  <div class="result">
-  <h3>Analisi della frase</h3>
-  ${analysis.join("")}
-  <h3>Resa parola per parola</h3>
-  ${translated.join(" ")}
-  <p class="small">La resa non è una traduzione sintattica completa. Controlla casi, concordanze e contesto.</p>
-  </div>`;
-}
-
-function searchWord() {
-  const w=document.getElementById("dictionaryInput").value.trim();
-  const out=document.getElementById("dictionaryResult");
-  if(!w) {out.innerHTML="Inserisci una parola.";return;}
-  const f=lookup(w);
-  if(!f) {
-    out.innerHTML=`<div class="result">La parola <b>${w}</b> non è ancora presente nel dizionario incorporato.</div>`;
-    return;
-  }
-  out.innerHTML=`<div class="result">
-  <h3>${w}</h3>
-  <p><b>Lemma:</b> ${f.lemma}</p>
-  <p><b>Significato:</b> ${f.meaning}</p>
-  <p><b>Categoria:</b> ${f.type}</p>
-  ${f.note ? "<p>"+f.note+"</p>" : ""}
-  </div>`;
-}
-
-function renderGrammar(list) {
-  document.getElementById("grammarList").innerHTML=list.map(x=>`
-    <div class="word">
-      <strong class="gold">${x[0]}</strong>
-      <p class="small">${x[1]}</p>
-    </div>`).join("");
-}
-
-function filterGrammar() {
-  const q=document.getElementById("grammarSearch").value.toLowerCase();
-  renderGrammar(GRAMMAR.filter(x=>(x[0]+" "+x[1]).toLowerCase().includes(q)));
-}
-
-function showParadigm() {
-  const v=document.getElementById("verbInput").value.toLowerCase().trim();
-  const out=document.getElementById("verbResult");
-  const data={
-    amare:["amo","amas","amat","amamus","amatis","amant"],
-    monere:["moneo","mones","monet","monemus","monetis","monent"],
-    legere:["lego","legis","legit","legimus","legitis","legunt"],
-    audire:["audio","audis","audit","audimus","auditis","audiunt"],
-    esse:["sum","es","est","sumus","estis","sunt"]
-  };
-  if(!data[v]) {
-    out.innerHTML="<div class='result'>Paradigma non disponibile. Prova amare, monere, legere, audire oppure esse.</div>";
-    return;
-  }
+function generateVerbForms(){
+ const forms={};
+ const persons=["o","s","t","mus","tis","nt"];
+ const passive=["or","ris","tur","mur","mini","ntur"];
+ for(const [inf,v] of Object.entries(VERBS)){
+  let pres,pass;
+  if(v.conj===1){pres=persons.map((e,i)=>i===0?v.stem+"o":v.stem+"a"+e);pass=passive.map((e,i)=>i===0?v.stem+"or":v.stem+"a"+e);}
+  if(v.conj===2){pres=persons.map((e,i)=>i===0?v.stem+"eo":v.stem+"e"+e);pass=passive.map((e,i)=>i===0?v.stem+"eor":v.stem+"e"+e);}
+  if(v.conj===3){pres=[v.stem+"o",v.stem+"is",v.stem+"it",v.stem+"imus",v.stem+"itis",v.stem+"unt"];pass=[v.stem+"or",v.stem+"eris",v.stem+"itur",v.stem+"imur",v.stem+"imini",v.stem+"untur"];}
+  if(v.conj===4){pres=[v.stem+"io",v.stem+"is",v.stem+"it",v.stem+"imus",v.stem+"itis",v.stem+"iunt"];pass=[v.stem+"ior",v.stem+"iris",v.stem+"itur",v.stem+"imur",v.stem+"imini",v.stem+"iuntur"];}
   const names=["1ª singolare","2ª singolare","3ª singolare","1ª plurale","2ª plurale","3ª plurale"];
-  out.innerHTML=`<div class="result">
-  <h3>Presente indicativo attivo di ${v}</h3>
-  ${data[v].map((x,i)=>`<div class="word">${names[i]}: <b class="gold">${x}</b></div>`).join("")}
-  </div>`;
+  pres.forEach((f,i)=>forms[f]={lemma:inf,meaning:v.translation,category:"Verbo",detail:"Presente indicativo attivo, "+names[i]});
+  pass.forEach((f,i)=>forms[f]={lemma:inf,meaning:v.translation,category:"Verbo",detail:"Presente indicativo passivo, "+names[i]});
+
+  let imp;
+  if(v.conj===1)imp=names.map((n,i)=>v.stem+"aba"+["m","s","t","mus","tis","nt"][i]);
+  else if(v.conj===2)imp=names.map((n,i)=>v.stem+"eba"+["m","s","t","mus","tis","nt"][i]);
+  else if(v.conj===3)imp=names.map((n,i)=>v.stem+"eba"+["m","s","t","mus","tis","nt"][i]);
+  else imp=names.map((n,i)=>v.stem+"ieba"+["m","s","t","mus","tis","nt"][i]);
+  imp.forEach((f,i)=>forms[f]={lemma:inf,meaning:v.translation,category:"Verbo",detail:"Imperfetto indicativo attivo, "+names[i]});
+  let imppass;
+  if(v.conj===1)imppass=names.map((n,i)=>v.stem+"aba"+["r","ris","tur","mur","mini","ntur"][i]);
+  else if(v.conj===4)imppass=names.map((n,i)=>v.stem+"ieba"+["r","ris","tur","mur","mini","ntur"][i]);
+  else imppass=names.map((n,i)=>v.stem+"eba"+["r","ris","tur","mur","mini","ntur"][i]);
+  imppass.forEach((f,i)=>forms[f]={lemma:inf,meaning:v.translation,category:"Verbo",detail:"Imperfetto indicativo passivo, "+names[i]});
+ }
+ return forms;
+}
+const VERB_FORMS=generateVerbForms();
+
+function analyzeWord(original){
+ const w=cleanWord(original);
+ if(!w)return null;
+ if(LEX[w])return {lemma:LEX[w][0],meaning:LEX[w][1],category:LEX[w][2],detail:"Forma presente nel dizionario"};
+ if(VERB_FORMS[w])return VERB_FORMS[w];
+ if(w==="sumus")return {lemma:"sum, esse, fui",meaning:"siamo",category:"Verbo",detail:"Presente indicativo, 1ª plurale"};
+ if(w==="estis")return {lemma:"sum, esse, fui",meaning:"siete",category:"Verbo",detail:"Presente indicativo, 2ª plurale"};
+ if(w==="es")return {lemma:"sum, esse, fui",meaning:"sei",category:"Verbo",detail:"Presente indicativo, 2ª singolare"};
+ if(w==="fui")return {lemma:"sum, esse, fui",meaning:"fui / sono stato",category:"Verbo",detail:"Perfetto indicativo, 1ª singolare"};
+
+ const noun=nounAnalysis(w);
+ if(noun)return noun;
+ return null;
 }
 
+function nounAnalysis(w){
+ const endings=[
+  ["arum","I declinazione","genitivo plurale"],["is","III declinazione","dativo o ablativo plurale"],
+  ["ibus","III/IV declinazione","dativo o ablativo plurale"],
+  ["as","I declinazione","accusativo plurale"],["ae","I declinazione","genitivo/dativo singolare o nominativo plurale"],
+  ["am","I declinazione","accusativo singolare"],["a","I declinazione","nominativo singolare o ablativo singolare"],
+  ["os","II declinazione","accusativo plurale maschile"],["orum","II declinazione","genitivo plurale"],
+  ["is","II declinazione","genitivo singolare"],["um","II declinazione","accusativo singolare neutro o maschile"],
+  ["us","II declinazione","nominativo singolare maschile"],["o","II declinazione","dativo o ablativo singolare"],
+  ["es","III declinazione","nominativo o accusativo plurale"],
+  ["em","III declinazione","accusativo singolare"],["e","III declinazione","ablativo singolare"],
+  ["ibus","IV declinazione","dativo o ablativo plurale"]
+ ];
+ for(const [end,decl,cas] of endings){
+  if(w.length>end.length+1 && w.endsWith(end)){
+   return {lemma:"Da determinare",meaning:"Significato da verificare",category:"Possibile nome",detail:decl+"; possibile "+cas+". La desinenza da sola non basta a identificare il lemma."};
+  }
+ }
+ return null;
+}
+
+function translateText(){
+ const text=document.getElementById("latinText").value.trim();
+ const out=document.getElementById("translationResult");
+ if(!text){out.innerHTML="<div class='result'>Inserisci una frase latina.</div>";return;}
+ const tokens=text.match(/[A-Za-zÀ-ÿĀāĒēĪīŌōŪūȲȳ]+|[.,;:!?]/g)||[];
+ const words=tokens.filter(t=>/[A-Za-zÀ-ÿĀāĒēĪīŌōŪūȲȳ]/.test(t));
+ const results=words.map(w=>({word:w,data:analyzeWord(w)}));
+ let known=results.filter(x=>x.data);
+ let unknown=results.filter(x=>!x.data);
+ let translated=results.map(x=>x.data?x.data.meaning:"["+x.word+"?]").join(" ");
+ let subject=results.find(x=>x.data&&x.data.detail&&x.data.detail.includes("nominativo"));
+ let object=results.find(x=>x.data&&x.data.detail&&x.data.detail.includes("accusativo"));
+ let verb=results.find(x=>x.data&&x.data.category==="Verbo");
+
+ let html=results.map(x=>{
+  if(!x.data)return `<div class="word"><b class="gold">${esc(x.word)}</b><br>Parola non ancora riconosciuta dal dizionario.</div>`;
+  return `<div class="word"><b class="gold">${esc(x.word)}</b>
+  <br><b>Lemma:</b> ${esc(x.data.lemma)}
+  <br><b>Significato:</b> ${esc(x.data.meaning)}
+  <br><b>Categoria:</b> ${esc(x.data.category)}
+  <br><b>Analisi:</b> ${esc(x.data.detail||"Da precisare in base al contesto")}</div>`;
+ }).join("");
+
+ out.innerHTML=`<div class="result">
+ <h3>Analisi parola per parola</h3>${html}
+ <hr><h3>Prima ipotesi di traduzione</h3><p>${esc(translated)}</p>
+ <p class="small">Questa è una resa delle singole parole, non una traduzione sintattica completa.</p>
+ <hr><h3>Controllo della frase</h3>
+ <p>Parole riconosciute: <b class="gold">${known.length}</b> su ${results.length}.</p>
+ <p>Parole non riconosciute: <b>${unknown.length}</b>.</p>
+ ${verb?`<p>Verbo individuato: <b class="gold">${esc(verb.word)}</b> — ${esc(verb.data.detail||"forma verbale")}</p>`:""}
+ <p class="small">Soggetto e complemento oggetto richiedono l'analisi dei casi e delle concordanze. Non vengono assegnati automaticamente quando la forma è ambigua.</p>
+ </div>`;
+}
+
+function searchWord(){
+ const w=document.getElementById("dictionaryInput").value.trim();
+ const out=document.getElementById("dictionaryResult");
+ if(!w){out.innerHTML="Inserisci una parola.";return;}
+ const f=analyzeWord(w);
+ if(!f){out.innerHTML=`<div class="result">La parola <b>${esc(w)}</b> non è ancora presente nel dizionario incorporato.</div>`;return;}
+ out.innerHTML=`<div class="result"><h3>${esc(w)}</h3>
+ <p><b>Lemma:</b> ${esc(f.lemma)}</p>
+ <p><b>Significato:</b> ${esc(f.meaning)}</p>
+ <p><b>Categoria:</b> ${esc(f.category)}</p>
+ <p><b>Analisi:</b> ${esc(f.detail||"Da precisare in base al contesto")}</p></div>`;
+}
+
+function renderGrammar(list){
+ document.getElementById("grammarList").innerHTML=list.map(x=>`
+ <div class="word"><strong class="gold">${esc(x[0])}</strong><p class="small">${esc(x[1])}</p></div>`).join("");
+}
+function filterGrammar(){
+ const q=document.getElementById("grammarSearch").value.toLowerCase();
+ renderGrammar(GRAMMAR.filter(x=>(x[0]+" "+x[1]).toLowerCase().includes(q)));
+}
+
+function showParadigm(){
+ const v=document.getElementById("verbInput").value.toLowerCase().trim();
+ const out=document.getElementById("verbResult");
+ if(v==="esse"){
+  const forms=["sum","es","est","sumus","estis","sunt"];
+  const names=["1ª singolare","2ª singolare","3ª singolare","1ª plurale","2ª plurale","3ª plurale"];
+  out.innerHTML=`<div class="result"><h3>Sum, esse, fui</h3>${forms.map((x,i)=>`<div class="word">${names[i]}: <b class="gold">${x}</b></div>`).join("")}</div>`;
+  return;
+ }
+ const data=VERBS[v];
+ if(!data){out.innerHTML="<div class='result'>Paradigma non disponibile. Prova amare, laudare, laborare, immolare, monere, videre, legere, texere, colligere, audire, servare o damnare.</div>";return;}
+ const forms=Object.keys(VERB_FORMS).filter(k=>VERB_FORMS[k].lemma===v&&VERB_FORMS[k].detail.startsWith("Presente indicativo attivo"));
+ const names=["1ª singolare","2ª singolare","3ª singolare","1ª plurale","2ª plurale","3ª plurale"];
+ out.innerHTML=`<div class="result"><h3>${esc(data.principal)}</h3>
+ <p><b>Significato:</b> ${esc(data.translation)}</p>
+ <p><b>Coniugazione:</b> ${data.conj}ª</p>
+ <hr><h3>Presente indicativo attivo</h3>
+ ${forms.map((x,i)=>`<div class="word">${names[i]}: <b class="gold">${x}</b></div>`).join("")}
+ <p class="small">Il paradigma completo comprende anche perfetto e supino quando presenti.</p></div>`;
+}
 renderGrammar(GRAMMAR);
 </script>
 </body>
