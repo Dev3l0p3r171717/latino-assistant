@@ -1,0 +1,270 @@
+
+/*
+ LATIN AI — VERB ENGINE
+ Motore morfologico dei verbi latini
+*/
+
+window.VERB_DATABASE = {
+
+  amo: {
+    principal: ["amo", "amas", "amare", "amavi", "amatum"],
+    meaning: "amare",
+    conjugation: 1
+  },
+
+  laudo: {
+    principal: ["laudo", "laudas", "laudare", "laudavi", "laudatum"],
+    meaning: "lodare",
+    conjugation: 1
+  },
+
+  porto: {
+    principal: ["porto", "portas", "portare", "portavi", "portatum"],
+    meaning: "portare",
+    conjugation: 1
+  },
+
+  paro: {
+    principal: ["paro", "paras", "parare", "paravi", "paratum"],
+    meaning: "preparare",
+    conjugation: 1
+  },
+
+  immolo: {
+    principal: ["immolo", "immolas", "immolare", "immolavi", "immolatum"],
+    meaning: "sacrificare",
+    conjugation: 1
+  },
+
+  servo: {
+    principal: ["servo", "servas", "servare", "servavi", "servatum"],
+    meaning: "custodire, salvare",
+    conjugation: 1
+  },
+
+  voco: {
+    principal: ["voco", "vocas", "vocare", "vocavi", "vocatum"],
+    meaning: "chiamare",
+    conjugation: 1
+  },
+
+  habeo: {
+    principal: ["habeo", "habes", "habere", "habui", "habitum"],
+    meaning: "avere",
+    conjugation: 2
+  },
+
+  deleo: {
+    principal: ["deleo", "deles", "delere", "delevi", "deletum"],
+    meaning: "distruggere",
+    conjugation: 2
+  },
+
+  moneo: {
+    principal: ["moneo", "mones", "monere", "monui", "monitum"],
+    meaning: "ammonire",
+    conjugation: 2
+  },
+
+  video: {
+    principal: ["video", "vides", "videre", "vidi", "visum"],
+    meaning: "vedere",
+    conjugation: 2
+  },
+
+  expleo: {
+    principal: ["expleo", "exples", "explere", "explevi", "expletum"],
+    meaning: "completare, riempire",
+    conjugation: 2
+  },
+
+  lego: {
+    principal: ["lego", "legis", "legere", "legi", "lectum"],
+    meaning: "leggere",
+    conjugation: 3
+  },
+
+  texo: {
+    principal: ["texo", "texis", "texere", "texui", "textum"],
+    meaning: "tessere",
+    conjugation: 3
+  },
+
+  disco: {
+    principal: ["disco", "discis", "discere", "didici", null],
+    meaning: "imparare",
+    conjugation: 3
+  },
+
+  mitto: {
+    principal: ["mitto", "mittis", "mittere", "misi", "missum"],
+    meaning: "mandare",
+    conjugation: 3
+  },
+
+  duco: {
+    principal: ["duco", "ducis", "ducere", "duxi", "ductum"],
+    meaning: "condurre",
+    conjugation: 3
+  },
+
+  capio: {
+    principal: ["capio", "capis", "capere", "cepi", "captum"],
+    meaning: "prendere",
+    conjugation: 3,
+    io: true
+  },
+
+  facio: {
+    principal: ["facio", "facis", "facere", "feci", "factum"],
+    meaning: "fare",
+    conjugation: 3,
+    io: true
+  },
+
+  audio: {
+    principal: ["audio", "audis", "audire", "audivi", "auditum"],
+    meaning: "ascoltare",
+    conjugation: 4
+  },
+
+  venio: {
+    principal: ["venio", "venis", "venire", "veni", "ventum"],
+    meaning: "venire",
+    conjugation: 4
+  },
+
+  dormio: {
+    principal: ["dormio", "dormis", "dormire", "dormivi", "dormitum"],
+    meaning: "dormire",
+    conjugation: 4
+  },
+
+  sum: {
+    principal: ["sum", "es", "esse", "fui", null],
+    meaning: "essere",
+    irregular: true
+  }
+
+};
+
+window.VERB_ENDINGS = {
+
+  presentActive: [
+    ["o", "s", "t", "mus", "tis", "nt"],
+    ["eo", "es", "et", "emus", "etis", "ent"],
+    ["o", "is", "it", "imus", "itis", "unt"],
+    ["io", "is", "it", "imus", "itis", "iunt"]
+  ],
+
+  presentPassive: [
+    ["or", "aris", "atur", "amur", "amini", "antur"],
+    ["eor", "eris", "etur", "emur", "emini", "entur"],
+    ["or", "eris", "itur", "imur", "imini", "untur"],
+    ["ior", "iris", "itur", "imur", "imini", "iuntur"]
+  ],
+
+  imperfectActive: [
+    ["abam", "abas", "abat", "abamus", "abatis", "abant"],
+    ["ebam", "ebas", "ebat", "ebamus", "ebatis", "ebant"],
+    ["ebam", "ebas", "ebat", "ebamus", "ebatis", "ebant"],
+    ["iebam", "iebas", "iebat", "iebamus", "iebatis", "iebant"]
+  ],
+
+  imperfectPassive: [
+    ["abar", "abaris", "abatur", "abamur", "abamini", "abantur"],
+    ["ebar", "ebaris", "ebatur", "ebamur", "ebamini", "ebantur"],
+    ["ebar", "ebaris", "ebatur", "ebamur", "ebamini", "ebantur"],
+    ["iebar", "iebaris", "iebatur", "iebamur", "iebamini", "iebantur"]
+  ]
+
+};
+
+window.VERB_PERSONS = [
+  "prima persona singolare",
+  "seconda persona singolare",
+  "terza persona singolare",
+  "prima persona plurale",
+  "seconda persona plurale",
+  "terza persona plurale"
+];
+
+window.analyzeLatinVerb = function(word) {
+
+  const input = word.toLowerCase().trim();
+
+  for (const [lemma, verb] of Object.entries(window.VERB_DATABASE)) {
+
+    if (verb.irregular) {
+      const irregularForms = {
+        sum: ["sum", "es", "est", "sumus", "estis", "sunt"],
+        eram: ["eram", "eras", "erat", "eramus", "eratis", "erant"]
+      };
+
+      for (const [form, forms] of Object.entries(irregularForms)) {
+        const index = forms.indexOf(input);
+
+        if (index !== -1) {
+          return {
+            word: input,
+            lemma: verb.principal.join(", "),
+            meaning: verb.meaning,
+            mood: "Indicativo",
+            tense: form === "eram" ? "Imperfetto" : "Presente",
+            voice: "Attiva",
+            person: window.VERB_PERSONS[index]
+          };
+        }
+      }
+    }
+
+    const p = verb.principal;
+    const conj = verb.conjugation - 1;
+
+    const stem = p[2].slice(0, -3);
+
+    const groups = [
+      { tense: "Presente", voice: "Attiva", endings: window.VERB_ENDINGS.presentActive[conj] },
+      { tense: "Presente", voice: "Passiva", endings: window.VERB_ENDINGS.presentPassive[conj] },
+      { tense: "Imperfetto", voice: "Attiva", endings: window.VERB_ENDINGS.imperfectActive[conj] },
+      { tense: "Imperfetto", voice: "Passiva", endings: window.VERB_ENDINGS.imperfectPassive[conj] }
+    ];
+
+    for (const group of groups) {
+      for (let i = 0; i < 6; i++) {
+
+        let form;
+
+        if (group.tense === "Presente") {
+          if (verb.conjugation === 1) {
+            form = stem + group.endings[i];
+          } else if (verb.conjugation === 2) {
+            form = stem + group.endings[i];
+          } else if (verb.conjugation === 3) {
+            form = stem + group.endings[i];
+          } else {
+            form = stem + group.endings[i];
+          }
+        } else {
+          form = stem + group.endings[i];
+        }
+
+        if (form === input) {
+          return {
+            word: input,
+            lemma: p.join(", "),
+            meaning: verb.meaning,
+            mood: "Indicativo",
+            tense: group.tense,
+            voice: group.voice,
+            person: window.VERB_PERSONS[i]
+          };
+        }
+      }
+    }
+  }
+
+  return null;
+};
+
+console.log("LATIN AI: motore verbi caricato");
