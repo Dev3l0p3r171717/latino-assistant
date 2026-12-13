@@ -1,642 +1,2596 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LATIN ASSISTANT</title>
-
-<style>
-:root {
-  --gold: #c9a45c;
-  --dark: #090909;
-  --panel: #151515;
-  --text: #f3eee4;
-  --muted: #aaa08e;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--dark);
-  color: var(--text);
-  font-family: Georgia, serif;
-}
-
-header {
-  padding: 28px 18px;
-  text-align: center;
-  border-bottom: 1px solid #554321;
-  background: linear-gradient(135deg,#090909,#211a0d);
-}
-
-.logo {
-  font-size: 27px;
-  letter-spacing: 4px;
-  color: var(--gold);
-  font-weight: bold;
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 3px;
-  margin-top: 8px;
-}
-
-nav {
-  display: flex;
-  gap: 8px;
-  padding: 14px;
-  overflow-x: auto;
-  border-bottom: 1px solid #30291c;
-}
-
-nav button {
-  background: #171717;
-  border: 1px solid #554321;
-  color: var(--gold);
-  padding: 11px 15px;
-  white-space: nowrap;
-  cursor: pointer;
-  border-radius: 5px;
-}
-
-nav button:hover,
-nav button.active {
-  background: var(--gold);
-  color: #090909;
-}
-
-main {
-  max-width: 950px;
-  margin: auto;
-  padding: 22px;
-}
-
-h2 {
-  color: var(--gold);
-  font-weight: normal;
-  letter-spacing: 1px;
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid #3e3423;
-  border-radius: 9px;
-  padding: 20px;
-  margin-bottom: 20px;
-}
-
-textarea, input {
-  width: 100%;
-  padding: 15px;
-  background: #090909;
-  color: white;
-  border: 1px solid #65502d;
-  border-radius: 5px;
-  font-family: Georgia,serif;
-  font-size: 16px;
-  outline: none;
-}
-
-textarea {
-  min-height: 120px;
-  resize: vertical;
-}
-
-.action {
-  background: var(--gold);
-  color: #090909;
-  border: none;
-  padding: 13px 22px;
-  margin-top: 12px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.result {
-  margin-top: 20px;
-}
-
-.word {
-  padding: 15px;
-  margin: 10px 0;
-  background: #1d1b17;
-  border-left: 3px solid var(--gold);
-  border-radius: 4px;
-}
-
-.word strong {
-  color: var(--gold);
-  font-size: 18px;
-}
-
-.detail {
-  color: #d0c8b9;
-  line-height: 1.7;
-  margin-top: 7px;
-}
-
-.translation {
-  color: #e4c47f;
-  font-size: 18px;
-  line-height: 1.6;
-}
-
-.hidden { display:none; }
-
-footer {
-  text-align:center;
-  padding:25px;
-  color:#756b5a;
-  font-size:12px;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analizzatore Morfologico e Sintattico Latino — Motore Completo (Fasi 1–4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FCFBFA;
+      color: #18181B;
+    }
+    .font-latin {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+  </style>
 </head>
-
-<body>
-
-<header>
-  <div class="logo">LATIN ASSISTANT</div>
-  <div class="subtitle">IL TUO ASSISTENTE DI LINGUA LATINA</div>
-</header>
-
-<nav>
-  <button class="active" onclick="showPage('home',this)">Home</button>
-  <button onclick="showPage('translator',this)">Traduttore</button>
-  <button onclick="showPage('dictionary',this)">Dizionario</button>
-  <button onclick="showPage('grammar',this)">Grammatica</button>
-</nav>
-
-<main>
-
-<section id="home">
-  <div class="panel">
-    <h2>Benvenuto in LATIN ASSISTANT</h2>
-    <p>Analizza, traduci e comprendi il latino.</p>
-    <p>Inserisci una frase latina per ottenere la traduzione e l'analisi grammaticale di ogni parola.</p>
-    <button class="action" onclick="showPage('translator')">
-      INIZIA AD ANALIZZARE
-    </button>
-  </div>
-</section>
-
-<section id="translator" class="hidden">
-  <div class="panel">
-    <h2>Traduttore latino</h2>
-    <textarea id="latinText" placeholder="Scrivi qui la frase latina..."></textarea>
-    <button class="action" onclick="analyze()">ANALIZZA FRASE</button>
-  </div>
-
-  <div id="output" class="result"></div>
-</section>
-
-<section id="dictionary" class="hidden">
-  <div class="panel">
-    <h2>Dizionario latino</h2>
-    <input id="dictionaryInput" placeholder="Cerca una parola latina...">
-    <button class="action" onclick="searchWord()">CERCA</button>
-    <div id="dictionaryOutput"></div>
-  </div>
-</section>
-
-<section id="grammar" class="hidden">
-  <div class="panel">
-    <h2>Grammatica latina</h2>
-    <h3>Prima declinazione</h3>
-    <p>Singolare: -a, -ae, -ae, -am, -a.</p>
-    <p>Plurale: -ae, -arum, -is, -as, -is.</p>
-    <h3>Verbo essere – SUM</h3>
-    <p>Sum, es, est, sumus, estis, sunt.</p>
-    <h3>Imperfetto</h3>
-    <p>Si forma generalmente con il tema del presente e il suffisso -ba-.</p>
-  </div>
-</section>
-
-</main>
-
-<footer>LATIN ASSISTANT · VERSIONE 3.3</footer>
-
-<script>
-const dictionary = {
-
-matrona: {
-meaning:"matrona, donna sposata, signora",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-famula: {
-meaning:"serva, domestica, ancella",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-lana: {
-meaning:"lana",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-peritia: {
-meaning:"abilità, esperienza, competenza",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-villa: {
-meaning:"villa, casa di campagna",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-familia: {
-meaning:"famiglia, servitù domestica",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-victima: {
-meaning:"vittima, animale sacrificato",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-cella: {
-meaning:"cella, stanza",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-ignavia: {
-meaning:"pigrizia, indolenza",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-pigritia: {
-meaning:"pigrizia",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-avaritia: {
-meaning:"avarizia",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-luxuria: {
-meaning:"lussuria, lusso, eccesso",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-},
-
-cibarium: {
-meaning:"viveri, provviste, cibo",
-type:"nome",
-declension:"Seconda declinazione",
-gender:"Neutro"
-},
-
-et: {
-meaning:"e",
-type:"congiunzione"
-},
-
-a: {
-meaning:"da, a partire da",
-type:"preposizione",
-rule:"Regge l'ablativo"
-},
-
-ab: {
-meaning:"da, a partire da",
-type:"preposizione",
-rule:"Regge l'ablativo"
-},
-
-in: {
-meaning:"in, dentro, verso",
-type:"preposizione"
-},
-
-magna: {
-meaning:"grande",
-type:"aggettivo",
-rule:"Magnus, magna, magnum"
-},
-
-bonus: {
-meaning:"buono",
-type:"aggettivo"
-},
-
-bona: {
-meaning:"buona",
-type:"aggettivo"
-},
-
-semper: {
-meaning:"sempre",
-type:"avverbio"
-},
-
-texo: {
-meaning:"tessere, intrecciare",
-type:"verbo",
-conjugation:"Terza coniugazione"
-},
-
-immolo: {
-meaning:"immolare, sacrificare",
-type:"verbo",
-conjugation:"Prima coniugazione"
-},
-
-sum: {
-meaning:"essere",
-type:"verbo",
-conjugation:"Verbo irregolare"
-},
-
-familia: {
-meaning:"famiglia, servitù domestica",
-type:"nome",
-declension:"Prima declinazione",
-gender:"Femminile"
-}
-
-};
-
-function showPage(id,button) {
-  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
-
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-
-  if(button) button.classList.add("active");
-}
-
-function normalize(word) {
-  return word.toLowerCase()
-    .replace(/[.,;:!?]/g,"")
-    .replaceAll("j","i")
-    .replaceAll("v","u");
-}
-
-function firstDeclension(word) {
-  const endings = {
-    "a":["nominativo","singolare"],
-    "ae":["nominativo","plurale / genitivo singolare / dativo singolare"],
-    "am":["accusativo","singolare"],
-    "arum":["genitivo","plurale"],
-    "is":["dativo / ablativo","plurale"],
-    "as":["accusativo","plurale"]
-  };
-
-  const bases = Object.keys(dictionary)
-    .filter(k=>dictionary[k].declension==="Prima declinazione")
-    .sort((a,b)=>b.length-a.length);
-
-  for(const base of bases) {
-    if(word.startsWith(base)) {
-      const ending=word.slice(base.length);
-      if(endings[ending]) {
-        return {
-          base,
-          ending,
-          grammatical:endings[ending]
-        };
-      }
-    }
-  }
-
-  return null;
-}
-
-function analyzeWord(original,allWords) {
-  const word=normalize(original);
-
-  if(!word) return null;
-
-  if(dictionary[word]) {
-    const item=dictionary[word];
-
-    return {
-      word:original,
-      lemma:word,
-      meaning:item.meaning,
-      type:item.type,
-      extra:item.declension || item.rule || item.conjugation || ""
-    };
-  }
-
-  // Riconoscimento della prima declinazione
-  const noun=firstDeclension(word);
-
-  if(noun) {
-    const item=dictionary[noun.base];
-
-    let grammatical=noun.grammatical;
-
-    // Il verbo plurale aiuta a riconoscere il soggetto.
-    if(noun.ending==="ae" &&
-       allWords.some(w=>["texebant","sunt","erant","amabant"].includes(normalize(w)))) {
-      grammatical="Nominativo plurale (soggetto)";
-    }
-
-    return {
-      word:original,
-      lemma:noun.base,
-      meaning:item.meaning,
-      type:"Nome",
-      extra:"Prima declinazione · "+grammatical+" · Femminile"
-    };
-  }
-
-  // Aggettivo magnus
-  if(["magna","magnam","magnae","magnarum","magnis"].includes(word)) {
-    const cases={
-      magna:"Nominativo singolare femminile / ablativo singolare femminile",
-      magnam:"Accusativo singolare femminile",
-      magnae:"Nominativo plurale / genitivo o dativo singolare femminile",
-      magnarum:"Genitivo plurale femminile",
-      magnis:"Dativo o ablativo plurale femminile"
-    };
-
-    return {
-      word:original,
-      lemma:"magnus, magna, magnum",
-      meaning:"grande",
-      type:"Aggettivo",
-      extra:cases[word]
-    };
-  }
-
-  // Verbi
-  const verbs={
-    texebant:{
-      lemma:"texo",
-      meaning:"tessevano",
-      extra:"Imperfetto · Indicativo · Attivo · Terza persona plurale · Terza coniugazione"
-    },
-    immolabat:{
-      lemma:"immolo",
-      meaning:"immolava",
-      extra:"Imperfetto · Indicativo · Attivo · Terza persona singolare · Prima coniugazione"
-    },
-    immolabant:{
-      lemma:"immolo",
-      meaning:"immolavano",
-      extra:"Imperfetto · Indicativo · Attivo · Terza persona plurale · Prima coniugazione"
-    },
-    est:{
-      lemma:"sum",
-      meaning:"è",
-      extra:"Presente · Indicativo · Terza persona singolare"
-    },
-    sunt:{
-      lemma:"sum",
-      meaning:"sono",
-      extra:"Presente · Indicativo · Terza persona plurale"
-    },
-    erant:{
-      lemma:"sum",
-      meaning:"erano",
-      extra:"Imperfetto · Indicativo · Terza persona plurale"
-    }
-  };
-
-  if(verbs[word]) {
-    const v=verbs[word];
-    return {
-      word:original,
-      lemma:v.lemma,
-      meaning:v.meaning,
-      type:"Verbo",
-      extra:v.extra
-    };
-  }
-
-  return {
-    word:original,
-    lemma:"Non determinato",
-    meaning:"Parola non presente nel dizionario",
-    type:"Da analizzare",
-    extra:"Aggiungere la parola al dizionario per riconoscerla."
-  };
-}
-
-function analyze() {
-  const text=document.getElementById("latinText").value.trim();
-  const output=document.getElementById("output");
-
-  if(!text) {
-    output.innerHTML="<p>Inserisci una frase latina.</p>";
-    return;
-  }
-
-  const words=text.split(/\s+/);
-  const results=words.map(w=>analyzeWord(w,words)).filter(Boolean);
-
-  let translation="";
-
-  results.forEach(r=>{
-    if(r.type==="Verbo" || r.type==="congiunzione" ||
-       r.type==="avverbio" || r.type==="preposizione") {
-      translation+=r.meaning+" ";
-    } else {
-      translation+=r.meaning+" ";
-    }
-  });
-
-  // Traduzioni complete conosciute
-  const sentence=words.map(normalize).join(" ");
-
-  const known={
-    "matronae et famulae magna peritia lanam texebant":
-    "Le matrone e le serve tessevano la lana con grande abilità."
-  };
-
-  if(known[sentence]) translation=known[sentence];
-
-  output.innerHTML=`
-    <div class="panel">
-      <h2>Traduzione</h2>
-      <div class="translation">${translation}</div>
-    </div>
-
-    <div class="panel">
-      <h2>Analisi grammaticale</h2>
-      ${results.map(r=>`
-        <div class="word">
-          <strong>${r.word}</strong>
-          <div class="detail">
-            <b>Lemma:</b> ${r.lemma}<br>
-            <b>Significato:</b> ${r.meaning}<br>
-            <b>Categoria:</b> ${r.type}<br>
-            <b>Analisi:</b> ${r.extra || "—"}
+<body class="bg-[#FCFBFA] text-zinc-900 min-h-screen antialiased selection:bg-[#F4EEFF] selection:text-zinc-900">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- BARRA LATERALE SINISTRA IN STILE STUDIO CHIARO -->
+    <aside aria-label="Navigazione dashboard" class="w-full lg:w-64 lg:shrink-0 bg-[#F9F7F4] border-b lg:border-b-0 lg:border-r border-[#EAE6DF] flex flex-col justify-between p-4 lg:p-5">
+      <div class="space-y-6">
+        <!-- Brand / Titolo -->
+        <div class="flex items-center justify-between lg:justify-start gap-2.5 px-1">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[#F28C38] text-white font-latin font-bold text-lg flex items-center justify-center shadow-xs">
+              L
+            </span>
+            <div>
+              <div class="text-base font-extrabold tracking-tight text-zinc-900 leading-none">LatinLab</div>
+              <div class="text-[11px] text-zinc-500 mt-0.5">Morfologia &amp; Sintassi</div>
+            </div>
           </div>
+          <span class="lg:hidden text-[11px] font-mono-tech px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            Fasi 1–4
+          </span>
         </div>
-      `).join("")}
-    </div>
-  `;
-}
 
-function searchWord() {
-  const word=normalize(document.getElementById("dictionaryInput").value);
-  const result=document.getElementById("dictionaryOutput");
+        <!-- Menu principale -->
+        <nav aria-label="Sezioni principali" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <button id="nav-analyzer" type="button" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white text-zinc-900 border border-[#E7E3DC] shadow-2xs transition cursor-pointer shrink-0">
+            <span class="w-2 h-2 rounded-full bg-[#F28C38]"></span>
+            <span>Analisi &amp; Disambiguazione</span>
+          </button>
+          <button id="nav-syntax" type="button" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-white/70 hover:text-zinc-900 border border-transparent transition cursor-pointer shrink-0">
+            <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+            <span>Costrutti Sintattici</span>
+          </button>
+          <button id="nav-lexicon" type="button" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-white/70 hover:text-zinc-900 border border-transparent transition cursor-pointer shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Paradigmi &amp; Lessico</span>
+          </button>
+        </nav>
 
-  if(dictionary[word]) {
-    const d=dictionary[word];
-
-    result.innerHTML=`
-      <div class="word">
-        <strong>${word}</strong>
-        <div class="detail">
-          Significato: ${d.meaning}<br>
-          Categoria: ${d.type}<br>
-          ${d.declension || ""}<br>
-          ${d.gender || ""}
+        <!-- Stato motore in barra laterale -->
+        <div class="hidden lg:block rounded-2xl bg-white border border-[#E7E3DC] p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Motore Attivo</span>
+            <span id="status-pill" class="text-[11px] font-mono-tech font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Online
+            </span>
+          </div>
+          <p class="text-xs text-zinc-600 leading-relaxed">
+            Gestione sincretismi (<em class="font-latin">matronae, familiae, puellae</em>), 5 declinazioni, verbi attivi/passivi e modi indefiniti.
+          </p>
+          <div class="pt-2 border-t border-[#F1EFEA] text-[11px] font-mono-tech text-zinc-500 space-y-0.5">
+            <div>Lemmi: <strong id="stats-lemmas" class="text-zinc-800">0</strong></div>
+            <div>Forme flesse: <strong id="stats-forms" class="text-zinc-800">0</strong></div>
+          </div>
         </div>
       </div>
-    `;
-  } else {
-    const noun=firstDeclension(word);
 
-    if(noun) {
-      result.innerHTML=`
-        <div class="word">
-          <strong>${word}</strong>
-          <div class="detail">
-            Lemma: ${noun.base}<br>
-            Significato: ${dictionary[noun.base].meaning}<br>
-            Caso: ${noun.grammatical}
+      <!-- Footer discreto sidebar -->
+      <div class="hidden lg:block pt-4 border-t border-[#EAE6DF] text-[11px] text-zinc-500">
+        Analizzatore morfologico e sintattico del latino classico · Interfaccia in italiano
+      </div>
+    </aside>
+
+    <!-- AREA PRINCIPALE LUMINOSA -->
+    <div class="flex-1 min-w-0 px-4 sm:px-7 lg:px-9 py-6 lg:py-7">
+      <div class="max-w-6xl mx-auto space-y-6">
+
+        <!-- INTESTAZIONE SUPERIORE IN STILE DASHBOARD -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-mono-tech text-zinc-500 mb-1">
+              <span>DASHBOARD STUDIO LATINO</span>
+              <span>·</span>
+              <span>ANALISI MORFOSINTATTICA</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900">
+              Analisi del testo latino
+            </h1>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono-tech text-zinc-600 bg-white border border-[#E7E3DC] px-3.5 py-2 rounded-xl self-start sm:self-auto">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="header-token-summary">Pronto all’analisi</span>
+          </div>
+        </header>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 1: ANALISI & DISAMBIGUAZIONE                                   -->
+        <!-- ===================================================================== -->
+        <main id="view-analyzer" class="space-y-6">
+
+          <!-- BANNER IN EVIDENZA IN ARANCIONE CALDO / MANDARINO -->
+          <section aria-label="Inserimento frase o parola latina" class="rounded-2xl bg-gradient-to-r from-[#F28C38] to-[#FF9D47] text-white p-5 sm:p-6 shadow-xs">
+            <form id="analyze-form" class="space-y-4">
+              <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                <div class="space-y-1 flex-1">
+                  <div class="inline-flex items-center gap-2 text-[11px] font-mono-tech uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full font-medium">
+                    <span>Focus Analisi &amp; Disambiguazione</span>
+                    <span>·</span>
+                    <span>Sincretismo &amp; Contesto</span>
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-bold tracking-tight pt-1">
+                    Inserisci una parola ambigua o una frase latina
+                  </h2>
+                  <p class="text-xs sm:text-sm text-white/90 max-w-2xl">
+                    Prova <em class="font-latin font-semibold">matronae</em>, <em class="font-latin font-semibold">familiae</em> o <em class="font-latin font-semibold">puellae</em> in isolamento oppure all’interno di un periodo per osservare punteggi, accordi e costrutti.
+                  </p>
+                </div>
+
+                <!-- Tastiera macron integrata -->
+                <div class="flex flex-wrap items-center gap-1.5 bg-white/15 p-2 rounded-xl border border-white/25 self-start">
+                  <span class="text-[11px] font-mono-tech text-white/90 px-1">Macron:</span>
+                  <button type="button" data-char="ā" class="macron-btn px-2.5 py-1 rounded-lg bg-white text-zinc-900 hover:bg-amber-50 text-sm font-latin font-bold transition cursor-pointer">ā</button>
+                  <button type="button" data-char="ē" class="macron-btn px-2.5 py-1 rounded-lg bg-white text-zinc-900 hover:bg-amber-50 text-sm font-latin font-bold transition cursor-pointer">ē</button>
+                  <button type="button" data-char="ī" class="macron-btn px-2.5 py-1 rounded-lg bg-white text-zinc-900 hover:bg-amber-50 text-sm font-latin font-bold transition cursor-pointer">ī</button>
+                  <button type="button" data-char="ō" class="macron-btn px-2.5 py-1 rounded-lg bg-white text-zinc-900 hover:bg-amber-50 text-sm font-latin font-bold transition cursor-pointer">ō</button>
+                  <button type="button" data-char="ū" class="macron-btn px-2.5 py-1 rounded-lg bg-white text-zinc-900 hover:bg-amber-50 text-sm font-latin font-bold transition cursor-pointer">ū</button>
+                  <button type="button" data-char="ȳ" class="macron-btn px-2.5 py-1 rounded-lg bg-white text-zinc-900 hover:bg-amber-50 text-sm font-latin font-bold transition cursor-pointer">ȳ</button>
+                </div>
+              </div>
+
+              <textarea
+                id="latin-textarea"
+                rows="2"
+                placeholder="Inserisci una parola (es. matronae, familiae, puellae) o una frase/periodo latino..."
+                class="w-full rounded-xl border border-white/40 bg-white px-4 py-3 text-lg sm:text-xl font-latin text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-4 focus:ring-white/35 transition"
+                spellcheck="false"
+              >Matronae Romanae puellae parvae rosam dant.</textarea>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold shadow-xs transition cursor-pointer">
+                    Analizza testo ↗
+                  </button>
+                  <button id="clear-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-sm font-medium border border-white/35 transition cursor-pointer">
+                    Pulisci
+                  </button>
+                </div>
+                <span class="text-xs font-mono-tech text-white/90">
+                  Normalizzazione macron · u/v · i/j · -que
+                </span>
+              </div>
+            </form>
+          </section>
+
+          <!-- AZIONI RAPIDE / FRASI CAMPIONE IN LILLA PASTELLO -->
+          <section aria-label="Esempi guidati per categoria" class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-zinc-500">
+                Esempi guidati · Seleziona categoria o frase
+              </span>
+              <div id="preset-cats" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="preset-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          </section>
+
+          <!-- ANALISI INTERLINEARE + DETTAGLIO DISAMBIGUAZIONE -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Vista Interlineare -->
+            <section aria-label="Analisi interlineare" class="lg:col-span-7 bg-white rounded-2xl border border-[#E7E3DC] p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] pb-3">
+                <div>
+                  <h2 class="text-base font-bold text-zinc-900">Analisi interlineare</h2>
+                  <p class="text-xs text-zinc-500">Clicca su un token per ispezionare letture sincretiche, punteggi e motivazioni</p>
+                </div>
+                <span id="token-counter-badge" class="text-xs font-mono-tech font-semibold px-2.5 py-1 rounded-lg bg-[#F4EEFF] text-violet-950 border border-[#DFD2F7]">
+                  0 parole
+                </span>
+              </div>
+              <div id="interlinear-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </section>
+
+            <!-- Dettaglio parola selezionata con filtro sincretismo / compatibili -->
+            <aside aria-label="Dettaglio morfologico e disambiguazione" class="lg:col-span-5 bg-white rounded-2xl border border-[#E7E3DC] p-5 lg:sticky lg:top-6">
+              <div id="word-detail-panel"></div>
+            </aside>
+          </div>
+        </main>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 2: COSTRUTTI SINTATTICI & PROPOSIZIONI                            -->
+        <!-- ===================================================================== -->
+        <section id="view-syntax" class="hidden space-y-6">
+          <div id="syntax-overview-panel" class="bg-white rounded-2xl border border-[#E7E3DC] p-5 sm:p-6"></div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 3: ESPLORATORE PARADIGMI & LESSICO                              -->
+        <!-- ===================================================================== -->
+        <section id="view-lexicon" class="hidden bg-white rounded-2xl border border-[#E7E3DC] p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#F1EFEA] pb-4 mb-5">
+            <div>
+              <h2 class="text-xl font-bold text-zinc-900">Esploratore Paradigmi &amp; Lessico</h2>
+              <p class="text-xs sm:text-sm text-zinc-600 mt-1">
+                Ispeziona tutte le forme flesse generate dal motore per sostantivi (1ª–5ª decl.), aggettivi, pronomi, verbi e particelle.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input
+                id="lex-search"
+                type="text"
+                placeholder="Cerca lemma o significato..."
+                class="rounded-xl border border-[#E7E3DC] bg-[#FCFBFA] px-3.5 py-2 text-sm text-zinc-900 focus:bg-white focus:border-[#F28C38] focus:outline-none"
+              />
+              <select
+                id="lex-pos-filter"
+                class="rounded-xl border border-[#E7E3DC] bg-[#FCFBFA] px-3.5 py-2 text-sm text-zinc-900 focus:bg-white focus:border-[#F28C38] focus:outline-none"
+              >
+                <option value="all">Tutte le categorie</option>
+                <option value="decl1">1ª Declinazione</option>
+                <option value="decl2">2ª Declinazione</option>
+                <option value="decl3">3ª Declinazione</option>
+                <option value="decl4">4ª Declinazione</option>
+                <option value="decl5">5ª Declinazione</option>
+                <option value="aggettivo">Aggettivi (I, II classe, gradi)</option>
+                <option value="pronome">Pronomi</option>
+                <option value="verbo">Verbi (1ª–4ª coniug. + irregolari)</option>
+                <option value="particella">Preposizioni, Congiunzioni, Avverbi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div id="lex-list-container" class="lg:col-span-4 max-h-[600px] overflow-y-auto pr-1 space-y-2"></div>
+            <div id="lex-paradigm-container" class="lg:col-span-8 bg-[#FCFBFA] rounded-2xl border border-[#E7E3DC] p-5 overflow-x-auto"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COSTANTI GRAMMATICALI E TABELLE DI RIFERIMENTO
+    // =========================================================================
+    const CASES = ['nominativo', 'genitivo', 'dativo', 'accusativo', 'vocativo', 'ablativo'];
+    const CASE_SHORT = {
+      nominativo: 'Nom.',
+      genitivo: 'Gen.',
+      dativo: 'Dat.',
+      accusativo: 'Acc.',
+      vocativo: 'Voc.',
+      ablativo: 'Abl.'
+    };
+    const PERSONS = [
+      { p: '1ª', n: 'singolare', label: '1ª sg.' },
+      { p: '2ª', n: 'singolare', label: '2ª sg.' },
+      { p: '3ª', n: 'singolare', label: '3ª sg.' },
+      { p: '1ª', n: 'plurale', label: '1ª pl.' },
+      { p: '2ª', n: 'plurale', label: '2ª pl.' },
+      { p: '3ª', n: 'plurale', label: '3ª pl.' }
+    ];
+
+    // =========================================================================
+    // 2. DATABASE LESSICALE COMPLETO (5 DECLINAZIONI, AGGETTIVI, PRONOMI, VERBI, PARTICELLE)
+    // =========================================================================
+    const LEXICON_DB = [
+      // ----------------- I DECLINAZIONE -----------------
+      { id: 'matrona', lemma: 'matrona', genitive: 'matronae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'matron', meaning: 'matrona, signora romana' },
+      { id: 'familia', lemma: 'familia', genitive: 'familiae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'famili', meaning: 'famiglia, casata, servitù domestica' },
+      { id: 'puella', lemma: 'puella', genitive: 'puellae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'puell', meaning: 'fanciulla, ragazza' },
+      { id: 'silva', lemma: 'silva', genitive: 'silvae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'silv', meaning: 'selva, bosco' },
+      { id: 'rosa', lemma: 'rosa', genitive: 'rosae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'ros', meaning: 'rosa' },
+      { id: 'aqua', lemma: 'aqua', genitive: 'aquae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'aqu', meaning: 'acqua' },
+      { id: 'vita', lemma: 'vita', genitive: 'vitae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'vit', meaning: 'vita' },
+      { id: 'patria', lemma: 'patria', genitive: 'patriae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'patri', meaning: 'patria, terra dei padri' },
+      { id: 'gloria', lemma: 'gloria', genitive: 'gloriae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'glori', meaning: 'gloria, fama' },
+      { id: 'victoria', lemma: 'victoria', genitive: 'victoriae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'victori', meaning: 'vittoria' },
+      { id: 'fortuna', lemma: 'fortuna', genitive: 'fortunae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'fortun', meaning: 'sorte, fortuna' },
+      { id: 'cura', lemma: 'cura', genitive: 'curae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'cur', meaning: 'cura, preoccupazione, diligenza' },
+      { id: 'ira', lemma: 'ira', genitive: 'irae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'ir', meaning: 'ira, collera' },
+      { id: 'causa', lemma: 'causa', genitive: 'causae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'caus', meaning: 'causa, motivo, processo' },
+      { id: 'filia', lemma: 'filia', genitive: 'filiae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'fili', meaning: 'figlia', datAblPl: 'filiabus' },
+      { id: 'villa', lemma: 'villa', genitive: 'villae', pos: 'sostantivo', decl: 1, gender: 'f', stem: 'vill', meaning: 'villa, tenuta' },
+      { id: 'poeta', lemma: 'poeta', genitive: 'poetae', pos: 'sostantivo', decl: 1, gender: 'm', stem: 'poet', meaning: 'poeta (maschile I decl.)' },
+      { id: 'agricola', lemma: 'agricola', genitive: 'agricolae', pos: 'sostantivo', decl: 1, gender: 'm', stem: 'agricol', meaning: 'contadino, agricoltore (maschile I decl.)' },
+
+      // ----------------- II DECLINAZIONE -----------------
+      { id: 'dominus', lemma: 'dominus', genitive: 'domini', pos: 'sostantivo', decl: 2, subtype: 'us', gender: 'm', stem: 'domin', meaning: 'padrone, signore' },
+      { id: 'servus', lemma: 'servus', genitive: 'servi', pos: 'sostantivo', decl: 2, subtype: 'us', gender: 'm', stem: 'serv', meaning: 'servo, schiavo' },
+      { id: 'amicus', lemma: 'amicus', genitive: 'amici', pos: 'sostantivo', decl: 2, subtype: 'us', gender: 'm', stem: 'amic', meaning: 'amico' },
+      { id: 'populus', lemma: 'populus', genitive: 'populi', pos: 'sostantivo', decl: 2, subtype: 'us', gender: 'm', stem: 'popul', meaning: 'popolo' },
+      { id: 'annus', lemma: 'annus', genitive: 'anni', pos: 'sostantivo', decl: 2, subtype: 'us', gender: 'm', stem: 'ann', meaning: 'anno' },
+      { id: 'locus', lemma: 'locus', genitive: 'loci', pos: 'sostantivo', decl: 2, subtype: 'us', gender: 'm', stem: 'loc', meaning: 'luogo, posto' },
+      { id: 'animus', lemma: 'animus', genitive: 'animi', pos: 'sostantivo', decl: 2, subtype: 'us', gender: 'm', stem: 'anim', meaning: 'animo, spirito, coraggio' },
+      { id: 'filius', lemma: 'filius', genitive: 'filii', pos: 'sostantivo', decl: 2, subtype: 'ius', gender: 'm', stem: 'fili', meaning: 'figlio' },
+      { id: 'liber', lemma: 'liber', genitive: 'libri', pos: 'sostantivo', decl: 2, subtype: 'er', nomSg: 'liber', gender: 'm', stem: 'libr', meaning: 'libro' },
+      { id: 'puer', lemma: 'puer', genitive: 'pueri', pos: 'sostantivo', decl: 2, subtype: 'er', nomSg: 'puer', gender: 'm', stem: 'puer', meaning: 'fanciullo, ragazzo' },
+      { id: 'ager', lemma: 'ager', genitive: 'agri', pos: 'sostantivo', decl: 2, subtype: 'er', nomSg: 'ager', gender: 'm', stem: 'agr', meaning: 'campo, territorio' },
+      { id: 'vir', lemma: 'vir', genitive: 'viri', pos: 'sostantivo', decl: 2, subtype: 'er', nomSg: 'vir', gender: 'm', stem: 'vir', meaning: 'uomo, marito, eroe' },
+      { id: 'bellum', lemma: 'bellum', genitive: 'belli', pos: 'sostantivo', decl: 2, subtype: 'um', gender: 'n', stem: 'bell', meaning: 'guerra' },
+      { id: 'regnum', lemma: 'regnum', genitive: 'regni', pos: 'sostantivo', decl: 2, subtype: 'um', gender: 'n', stem: 'regn', meaning: 'regno, sovranità' },
+      { id: 'templum', lemma: 'templum', genitive: 'templi', pos: 'sostantivo', decl: 2, subtype: 'um', gender: 'n', stem: 'templ', meaning: 'tempio' },
+      { id: 'consilium', lemma: 'consilium', genitive: 'consilii', pos: 'sostantivo', decl: 2, subtype: 'um', gender: 'n', stem: 'consili', meaning: 'decisione, piano, consiglio' },
+      { id: 'periculum', lemma: 'periculum', genitive: 'periculi', pos: 'sostantivo', decl: 2, subtype: 'um', gender: 'n', stem: 'pericul', meaning: 'pericolo' },
+      { id: 'forum', lemma: 'forum', genitive: 'fori', pos: 'sostantivo', decl: 2, subtype: 'um', gender: 'n', stem: 'for', meaning: 'foro, piazza pubblica' },
+
+      // ----------------- III DECLINAZIONE -----------------
+      { id: 'rex', lemma: 'rex', genitive: 'regis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'rex', gender: 'm', stem: 'reg', meaning: 're, sovrano' },
+      { id: 'dux', lemma: 'dux', genitive: 'ducis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'dux', gender: 'm', stem: 'duc', meaning: 'comandante, guida' },
+      { id: 'miles', lemma: 'miles', genitive: 'militis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'miles', gender: 'm', stem: 'milit', meaning: 'soldato' },
+      { id: 'consul', lemma: 'consul', genitive: 'consulis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'consul', gender: 'm', stem: 'consul', meaning: 'console' },
+      { id: 'homo', lemma: 'homo', genitive: 'hominis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'homo', gender: 'm', stem: 'homin', meaning: 'uomo, essere umano' },
+      { id: 'pater', lemma: 'pater', genitive: 'patris', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'pater', gender: 'm', stem: 'patr', meaning: 'padre' },
+      { id: 'mater', lemma: 'mater', genitive: 'matris', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'mater', gender: 'f', stem: 'matr', meaning: 'madre' },
+      { id: 'frater', lemma: 'frater', genitive: 'fratris', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'frater', gender: 'm', stem: 'fratr', meaning: 'fratello' },
+      { id: 'virtus', lemma: 'virtus', genitive: 'virtutis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'virtus', gender: 'f', stem: 'virtut', meaning: 'virtù, valore' },
+      { id: 'civitas', lemma: 'civitas', genitive: 'civitatis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'civitas', gender: 'f', stem: 'civitat', meaning: 'città, cittadinanza, Stato' },
+      { id: 'lex', lemma: 'lex', genitive: 'legis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'lex', gender: 'f', stem: 'leg', meaning: 'legge' },
+      { id: 'pax', lemma: 'pax', genitive: 'pacis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'pax', gender: 'f', stem: 'pac', meaning: 'pace' },
+      { id: 'vox', lemma: 'vox', genitive: 'vocis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'vox', gender: 'f', stem: 'voc', meaning: 'voce, parola' },
+      { id: 'caesar', lemma: 'Caesar', genitive: 'Caesaris', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'caesar', gender: 'm', stem: 'caesar', meaning: 'Cesare' },
+      { id: 'corpus', lemma: 'corpus', genitive: 'corporis', pos: 'sostantivo', decl: 3, subtype: 'cons_n', nomSg: 'corpus', gender: 'n', stem: 'corpor', meaning: 'corpo' },
+      { id: 'tempus', lemma: 'tempus', genitive: 'temporis', pos: 'sostantivo', decl: 3, subtype: 'cons_n', nomSg: 'tempus', gender: 'n', stem: 'tempor', meaning: 'tempo, momento' },
+      { id: 'nomen', lemma: 'nomen', genitive: 'nominis', pos: 'sostantivo', decl: 3, subtype: 'cons_n', nomSg: 'nomen', gender: 'n', stem: 'nomin', meaning: 'nome, fama' },
+      // Temi in -i
+      { id: 'urbs', lemma: 'urbs', genitive: 'urbis', pos: 'sostantivo', decl: 3, subtype: 'i_mf', nomSg: 'urbs', gender: 'f', stem: 'urb', meaning: 'città (Roma)' },
+      { id: 'hostis', lemma: 'hostis', genitive: 'hostis', pos: 'sostantivo', decl: 3, subtype: 'i_mf', nomSg: 'hostis', gender: 'm', stem: 'host', meaning: 'nemico in guerra' },
+      { id: 'civis', lemma: 'civis', genitive: 'civis', pos: 'sostantivo', decl: 3, subtype: 'i_mf', nomSg: 'civis', gender: 'm', stem: 'civ', meaning: 'cittadino' },
+      { id: 'navis', lemma: 'navis', genitive: 'navis', pos: 'sostantivo', decl: 3, subtype: 'i_mf', nomSg: 'navis', gender: 'f', stem: 'nav', meaning: 'nave' },
+      { id: 'mare', lemma: 'mare', genitive: 'maris', pos: 'sostantivo', decl: 3, subtype: 'i_n', nomSg: 'mare', gender: 'n', stem: 'mar', meaning: 'mare' },
+      { id: 'carthago', lemma: 'Carthago', genitive: 'Carthaginis', pos: 'sostantivo', decl: 3, subtype: 'cons', nomSg: 'carthago', gender: 'f', stem: 'carthagin', meaning: 'Cartagine' },
+
+      // ----------------- IV DECLINAZIONE -----------------
+      { id: 'exercitus', lemma: 'exercitus', genitive: 'exercitus', pos: 'sostantivo', decl: 4, subtype: 'us', gender: 'm', stem: 'exercit', meaning: 'esercito' },
+      { id: 'senatus', lemma: 'senatus', genitive: 'senatus', pos: 'sostantivo', decl: 4, subtype: 'us', gender: 'm', stem: 'senat', meaning: 'senato' },
+      { id: 'manus', lemma: 'manus', genitive: 'manus', pos: 'sostantivo', decl: 4, subtype: 'us', gender: 'f', stem: 'man', meaning: 'mano, schiera' },
+      { id: 'domus', lemma: 'domus', genitive: 'domus', pos: 'sostantivo', decl: 4, subtype: 'us', gender: 'f', stem: 'dom', meaning: 'casa, dimora' },
+      { id: 'impetus', lemma: 'impetus', genitive: 'impetus', pos: 'sostantivo', decl: 4, subtype: 'us', gender: 'm', stem: 'impet', meaning: 'assalto, impeto' },
+      { id: 'fructus', lemma: 'fructus', genitive: 'fructus', pos: 'sostantivo', decl: 4, subtype: 'us', gender: 'm', stem: 'fruct', meaning: 'frutto, profitto' },
+      { id: 'cornu', lemma: 'cornu', genitive: 'cornus', pos: 'sostantivo', decl: 4, subtype: 'u', gender: 'n', stem: 'corn', meaning: 'corno, ala dell’esercito' },
+
+      // ----------------- V DECLINAZIONE -----------------
+      { id: 'res', lemma: 'res', genitive: 'rei', pos: 'sostantivo', decl: 5, gender: 'f', stem: 'r', meaning: 'cosa, fatto, situazione, Stato' },
+      { id: 'dies', lemma: 'dies', genitive: 'diei', pos: 'sostantivo', decl: 5, gender: 'm', stem: 'di', meaning: 'giorno' },
+      { id: 'spes', lemma: 'spes', genitive: 'spei', pos: 'sostantivo', decl: 5, gender: 'f', stem: 'sp', meaning: 'speranza' },
+      { id: 'fides', lemma: 'fides', genitive: 'fidei', pos: 'sostantivo', decl: 5, gender: 'f', stem: 'fid', meaning: 'fede, lealtà, fiducia' },
+      { id: 'acies', lemma: 'acies', genitive: 'aciei', pos: 'sostantivo', decl: 5, gender: 'f', stem: 'aci', meaning: 'schiera, linea di battaglia' },
+
+      // ----------------- AGGETTIVI I E II CLASSE -----------------
+      { id: 'bonus', lemma: 'bonus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'bon', meaning: 'buono, onesto, valente' },
+      { id: 'magnus', lemma: 'magnus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'magn', meaning: 'grande' },
+      { id: 'multus', lemma: 'multus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'mult', meaning: 'molto, numeroso' },
+      { id: 'romanus', lemma: 'Romanus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'roman', meaning: 'romano' },
+      { id: 'publicus', lemma: 'publicus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'public', meaning: 'pubblico, dello Stato' },
+      { id: 'clarus', lemma: 'clarus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'clar', meaning: 'illustre, chiaro, celebre' },
+      { id: 'altus', lemma: 'altus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'alt', meaning: 'alto, profondo' },
+      { id: 'parvus', lemma: 'parvus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'parv', meaning: 'piccolo' },
+      { id: 'laetus', lemma: 'laetus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'laet', meaning: 'lieto, felice, rigoglioso' },
+      { id: 'certus', lemma: 'certus, -a, -um', pos: 'aggettivo', adjClass: 1, subtype: 'us', stem: 'cert', meaning: 'certo, sicuro' },
+      { id: 'liber_adj', lemma: 'liber, libera, liberum', pos: 'aggettivo', adjClass: 1, subtype: 'er', nomM: 'liber', stem: 'liber', meaning: 'libero' },
+      { id: 'pulcher', lemma: 'pulcher, pulchra, pulchrum', pos: 'aggettivo', adjClass: 1, subtype: 'er', nomM: 'pulcher', stem: 'pulchr', meaning: 'bello, nobile' },
+      // II classe
+      { id: 'fortis', lemma: 'fortis, -e', pos: 'aggettivo', adjClass: 2, subtype: '2uscite', stem: 'fort', meaning: 'forte, coraggioso' },
+      { id: 'omnis', lemma: 'omnis, -e', pos: 'aggettivo', adjClass: 2, subtype: '2uscite', stem: 'omn', meaning: 'ogni, tutto' },
+      { id: 'brevis', lemma: 'brevis, -e', pos: 'aggettivo', adjClass: 2, subtype: '2uscite', stem: 'brev', meaning: 'breve, corto' },
+      { id: 'acer', lemma: 'acer, acris, acre', pos: 'aggettivo', adjClass: 2, subtype: '3uscite', nomM: 'acer', stem: 'acr', meaning: 'acuto, ardente, valoroso' },
+      { id: 'audax', lemma: 'audax, -acis', pos: 'aggettivo', adjClass: 2, subtype: '1uscita', nomSg: 'audax', stem: 'audac', meaning: 'audace, ardito' },
+      { id: 'felix', lemma: 'felix, -icis', pos: 'aggettivo', adjClass: 2, subtype: '1uscita', nomSg: 'felix', stem: 'felic', meaning: 'felice, fortunato' },
+      { id: 'sapiens', lemma: 'sapiens, -entis', pos: 'aggettivo', adjClass: 2, subtype: '1uscita', nomSg: 'sapiens', stem: 'sapient', meaning: 'sapiente, saggio' },
+
+      // ----------------- GRADI DELL'AGGETTIVO (COMPARATIVI & SUPERLATIVI) -----------------
+      { id: 'fortior', lemma: 'fortior, fortius (comp. di fortis)', pos: 'aggettivo', degree: 'comparativo', stem: 'fortior', nomN: 'fortius', meaning: 'più forte, più coraggioso' },
+      { id: 'melior', lemma: 'melior, melius (comp. di bonus)', pos: 'aggettivo', degree: 'comparativo', stem: 'melior', nomN: 'melius', meaning: 'migliore' },
+      { id: 'maior', lemma: 'maior, maius (comp. di magnus)', pos: 'aggettivo', degree: 'comparativo', stem: 'maior', nomN: 'maius', meaning: 'maggiore, più grande' },
+      { id: 'fortissimus', lemma: 'fortissimus, -a, -um (sup. di fortis)', pos: 'aggettivo', adjClass: 1, subtype: 'us', degree: 'superlativo', stem: 'fortissim', meaning: 'fortissimo, il più forte' },
+      { id: 'maximus', lemma: 'maximus, -a, -um (sup. di magnus)', pos: 'aggettivo', adjClass: 1, subtype: 'us', degree: 'superlativo', stem: 'maxim', meaning: 'massimo, grandissimo' },
+      { id: 'optimus', lemma: 'optimus, -a, -um (sup. di bonus)', pos: 'aggettivo', adjClass: 1, subtype: 'us', degree: 'superlativo', stem: 'optim', meaning: 'ottimo, il migliore' },
+
+      // ----------------- PRONOMI (PERSONALI, RIFLESSIVO, DIMOSTRATIVI, RELATIVO/INTERROGATIVO) -----------------
+      {
+        id: 'ego', lemma: 'ego (pron. pers. 1ª sg.)', pos: 'pronome', meaning: 'io',
+        customForms: [
+          { surface: 'ego', case: 'nominativo', number: 'singolare', gender: 'm/f' },
+          { surface: 'mei', case: 'genitivo', number: 'singolare', gender: 'm/f' },
+          { surface: 'mihi', case: 'dativo', number: 'singolare', gender: 'm/f' },
+          { surface: 'me', case: 'accusativo', number: 'singolare', gender: 'm/f' },
+          { surface: 'me', case: 'ablativo', number: 'singolare', gender: 'm/f' }
+        ]
+      },
+      {
+        id: 'tu', lemma: 'tu (pron. pers. 2ª sg.)', pos: 'pronome', meaning: 'tu',
+        customForms: [
+          { surface: 'tu', case: 'nominativo', number: 'singolare', gender: 'm/f' },
+          { surface: 'tui', case: 'genitivo', number: 'singolare', gender: 'm/f' },
+          { surface: 'tibi', case: 'dativo', number: 'singolare', gender: 'm/f' },
+          { surface: 'te', case: 'accusativo', number: 'singolare', gender: 'm/f' },
+          { surface: 'te', case: 'ablativo', number: 'singolare', gender: 'm/f' }
+        ]
+      },
+      {
+        id: 'nos', lemma: 'nos (pron. pers. 1ª pl.)', pos: 'pronome', meaning: 'noi',
+        customForms: [
+          { surface: 'nos', case: 'nominativo', number: 'plurale', gender: 'm/f' },
+          { surface: 'nostri', case: 'genitivo', number: 'plurale', gender: 'm/f' },
+          { surface: 'nostrum', case: 'genitivo', number: 'plurale', gender: 'm/f' },
+          { surface: 'nobis', case: 'dativo', number: 'plurale', gender: 'm/f' },
+          { surface: 'nos', case: 'accusativo', number: 'plurale', gender: 'm/f' },
+          { surface: 'nobis', case: 'ablativo', number: 'plurale', gender: 'm/f' }
+        ]
+      },
+      {
+        id: 'vos', lemma: 'vos (pron. pers. 2ª pl.)', pos: 'pronome', meaning: 'voi',
+        customForms: [
+          { surface: 'vos', case: 'nominativo', number: 'plurale', gender: 'm/f' },
+          { surface: 'vestri', case: 'genitivo', number: 'plurale', gender: 'm/f' },
+          { surface: 'vestrum', case: 'genitivo', number: 'plurale', gender: 'm/f' },
+          { surface: 'vobis', case: 'dativo', number: 'plurale', gender: 'm/f' },
+          { surface: 'vos', case: 'accusativo', number: 'plurale', gender: 'm/f' },
+          { surface: 'vobis', case: 'ablativo', number: 'plurale', gender: 'm/f' }
+        ]
+      },
+      {
+        id: 'sui', lemma: 'sui, sibi, se (pron. riflessivo)', pos: 'pronome', meaning: 'di sé, a sé, sé',
+        customForms: [
+          { surface: 'sui', case: 'genitivo', number: 'singolare/plurale', gender: 'm/f/n' },
+          { surface: 'sibi', case: 'dativo', number: 'singolare/plurale', gender: 'm/f/n' },
+          { surface: 'se', case: 'accusativo', number: 'singolare/plurale', gender: 'm/f/n' },
+          { surface: 'se', case: 'ablativo', number: 'singolare/plurale', gender: 'm/f/n' },
+          { surface: 'sese', case: 'accusativo', number: 'singolare/plurale', gender: 'm/f/n' }
+        ]
+      },
+      {
+        id: 'hic', lemma: 'hic, haec, hoc (dimostrativo)', pos: 'pronome', meaning: 'questo, costui',
+        customForms: [
+          { surface: 'hic', case: 'nominativo', number: 'singolare', gender: 'm' },
+          { surface: 'haec', case: 'nominativo', number: 'singolare', gender: 'f' },
+          { surface: 'hoc', case: 'nominativo', number: 'singolare', gender: 'n' },
+          { surface: 'huius', case: 'genitivo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'huic', case: 'dativo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'hunc', case: 'accusativo', number: 'singolare', gender: 'm' },
+          { surface: 'hanc', case: 'accusativo', number: 'singolare', gender: 'f' },
+          { surface: 'hoc', case: 'accusativo', number: 'singolare', gender: 'n' },
+          { surface: 'hoc', case: 'ablativo', number: 'singolare', gender: 'm/n' },
+          { surface: 'hac', case: 'ablativo', number: 'singolare', gender: 'f' },
+          { surface: 'hi', case: 'nominativo', number: 'plurale', gender: 'm' },
+          { surface: 'hae', case: 'nominativo', number: 'plurale', gender: 'f' },
+          { surface: 'haec', case: 'nominativo', number: 'plurale', gender: 'n' },
+          { surface: 'horum', case: 'genitivo', number: 'plurale', gender: 'm/n' },
+          { surface: 'harum', case: 'genitivo', number: 'plurale', gender: 'f' },
+          { surface: 'his', case: 'dativo', number: 'plurale', gender: 'm/f/n' },
+          { surface: 'hos', case: 'accusativo', number: 'plurale', gender: 'm' },
+          { surface: 'has', case: 'accusativo', number: 'plurale', gender: 'f' },
+          { surface: 'haec', case: 'accusativo', number: 'plurale', gender: 'n' },
+          { surface: 'his', case: 'ablativo', number: 'plurale', gender: 'm/f/n' }
+        ]
+      },
+      {
+        id: 'ille', lemma: 'ille, illa, illud (dimostrativo)', pos: 'pronome', meaning: 'quello, egli',
+        customForms: [
+          { surface: 'ille', case: 'nominativo', number: 'singolare', gender: 'm' },
+          { surface: 'illa', case: 'nominativo', number: 'singolare', gender: 'f' },
+          { surface: 'illud', case: 'nominativo', number: 'singolare', gender: 'n' },
+          { surface: 'illius', case: 'genitivo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'illi', case: 'dativo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'illum', case: 'accusativo', number: 'singolare', gender: 'm' },
+          { surface: 'illam', case: 'accusativo', number: 'singolare', gender: 'f' },
+          { surface: 'illud', case: 'accusativo', number: 'singolare', gender: 'n' },
+          { surface: 'illo', case: 'ablativo', number: 'singolare', gender: 'm/n' },
+          { surface: 'illa', case: 'ablativo', number: 'singolare', gender: 'f' },
+          { surface: 'illi', case: 'nominativo', number: 'plurale', gender: 'm' },
+          { surface: 'illae', case: 'nominativo', number: 'plurale', gender: 'f' },
+          { surface: 'illa', case: 'nominativo', number: 'plurale', gender: 'n' },
+          { surface: 'illorum', case: 'genitivo', number: 'plurale', gender: 'm/n' },
+          { surface: 'illarum', case: 'genitivo', number: 'plurale', gender: 'f' },
+          { surface: 'illis', case: 'dativo', number: 'plurale', gender: 'm/f/n' },
+          { surface: 'illos', case: 'accusativo', number: 'plurale', gender: 'm' },
+          { surface: 'illas', case: 'accusativo', number: 'plurale', gender: 'f' },
+          { surface: 'illa', case: 'accusativo', number: 'plurale', gender: 'n' },
+          { surface: 'illis', case: 'ablativo', number: 'plurale', gender: 'm/f/n' }
+        ]
+      },
+      {
+        id: 'is', lemma: 'is, ea, id (determinativo)', pos: 'pronome', meaning: 'egli, esso, ciò, quello',
+        customForms: [
+          { surface: 'is', case: 'nominativo', number: 'singolare', gender: 'm' },
+          { surface: 'ea', case: 'nominativo', number: 'singolare', gender: 'f' },
+          { surface: 'id', case: 'nominativo', number: 'singolare', gender: 'n' },
+          { surface: 'eius', case: 'genitivo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'ei', case: 'dativo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'eum', case: 'accusativo', number: 'singolare', gender: 'm' },
+          { surface: 'eam', case: 'accusativo', number: 'singolare', gender: 'f' },
+          { surface: 'id', case: 'accusativo', number: 'singolare', gender: 'n' },
+          { surface: 'eo', case: 'ablativo', number: 'singolare', gender: 'm/n' },
+          { surface: 'ea', case: 'ablativo', number: 'singolare', gender: 'f' },
+          { surface: 'ii', case: 'nominativo', number: 'plurale', gender: 'm' },
+          { surface: 'ei', case: 'nominativo', number: 'plurale', gender: 'm' },
+          { surface: 'eae', case: 'nominativo', number: 'plurale', gender: 'f' },
+          { surface: 'ea', case: 'nominativo', number: 'plurale', gender: 'n' },
+          { surface: 'eorum', case: 'genitivo', number: 'plurale', gender: 'm/n' },
+          { surface: 'earum', case: 'genitivo', number: 'plurale', gender: 'f' },
+          { surface: 'iis', case: 'dativo', number: 'plurale', gender: 'm/f/n' },
+          { surface: 'eis', case: 'dativo', number: 'plurale', gender: 'm/f/n' },
+          { surface: 'eos', case: 'accusativo', number: 'plurale', gender: 'm' },
+          { surface: 'eas', case: 'accusativo', number: 'plurale', gender: 'f' },
+          { surface: 'ea', case: 'accusativo', number: 'plurale', gender: 'n' },
+          { surface: 'iis', case: 'ablativo', number: 'plurale', gender: 'm/f/n' },
+          { surface: 'eis', case: 'ablativo', number: 'plurale', gender: 'm/f/n' }
+        ]
+      },
+      {
+        id: 'ipse', lemma: 'ipse, ipsa, ipsum (determinativo)', pos: 'pronome', meaning: 'stesso, in persona',
+        customForms: [
+          { surface: 'ipse', case: 'nominativo', number: 'singolare', gender: 'm' },
+          { surface: 'ipsa', case: 'nominativo', number: 'singolare', gender: 'f' },
+          { surface: 'ipsum', case: 'nominativo', number: 'singolare', gender: 'n' },
+          { surface: 'ipsius', case: 'genitivo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'ipsi', case: 'dativo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'ipsum', case: 'accusativo', number: 'singolare', gender: 'm/n' },
+          { surface: 'ipsam', case: 'accusativo', number: 'singolare', gender: 'f' },
+          { surface: 'ipso', case: 'ablativo', number: 'singolare', gender: 'm/n' },
+          { surface: 'ipsa', case: 'ablativo', number: 'singolare', gender: 'f' },
+          { surface: 'ipsi', case: 'nominativo', number: 'plurale', gender: 'm' },
+          { surface: 'ipsae', case: 'nominativo', number: 'plurale', gender: 'f' },
+          { surface: 'ipsa', case: 'nominativo', number: 'plurale', gender: 'n' },
+          { surface: 'ipsorum', case: 'genitivo', number: 'plurale', gender: 'm/n' },
+          { surface: 'ipsarum', case: 'genitivo', number: 'plurale', gender: 'f' },
+          { surface: 'ipsis', case: 'dativo', number: 'plurale', gender: 'm/f/n' },
+          { surface: 'ipsos', case: 'accusativo', number: 'plurale', gender: 'm' },
+          { surface: 'ipsas', case: 'accusativo', number: 'plurale', gender: 'f' },
+          { surface: 'ipsa', case: 'accusativo', number: 'plurale', gender: 'n' },
+          { surface: 'ipsis', case: 'ablativo', number: 'plurale', gender: 'm/f/n' }
+        ]
+      },
+      {
+        id: 'idem', lemma: 'idem, eadem, idem (identificativo)', pos: 'pronome', meaning: 'il medesimo, lo stesso',
+        customForms: [
+          { surface: 'idem', case: 'nominativo', number: 'singolare', gender: 'm/n' },
+          { surface: 'eadem', case: 'nominativo', number: 'singolare', gender: 'f' },
+          { surface: 'eiusdem', case: 'genitivo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'eidem', case: 'dativo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'eundem', case: 'accusativo', number: 'singolare', gender: 'm' },
+          { surface: 'eandem', case: 'accusativo', number: 'singolare', gender: 'f' },
+          { surface: 'idem', case: 'accusativo', number: 'singolare', gender: 'n' },
+          { surface: 'eodem', case: 'ablativo', number: 'singolare', gender: 'm/n' },
+          { surface: 'eadem', case: 'ablativo', number: 'singolare', gender: 'f' },
+          { surface: 'iidem', case: 'nominativo', number: 'plurale', gender: 'm' },
+          { surface: 'eaedem', case: 'nominativo', number: 'plurale', gender: 'f' },
+          { surface: 'eadem', case: 'nominativo', number: 'plurale', gender: 'n' },
+          { surface: 'eorundem', case: 'genitivo', number: 'plurale', gender: 'm/n' },
+          { surface: 'earundem', case: 'genitivo', number: 'plurale', gender: 'f' },
+          { surface: 'eisdem', case: 'dativo', number: 'plurale', gender: 'm/f/n' },
+          { surface: 'eosdem', case: 'accusativo', number: 'plurale', gender: 'm' },
+          { surface: 'easdem', case: 'accusativo', number: 'plurale', gender: 'f' },
+          { surface: 'eadem', case: 'accusativo', number: 'plurale', gender: 'n' },
+          { surface: 'eisdem', case: 'ablativo', number: 'plurale', gender: 'm/f/n' }
+        ]
+      },
+      {
+        id: 'qui', lemma: 'qui, quae, quod (relativo / interrogativo)', pos: 'pronome', isRelative: true, meaning: 'il quale, che / quale?',
+        customForms: [
+          { surface: 'qui', case: 'nominativo', number: 'singolare', gender: 'm' },
+          { surface: 'quae', case: 'nominativo', number: 'singolare', gender: 'f' },
+          { surface: 'quod', case: 'nominativo', number: 'singolare', gender: 'n' },
+          { surface: 'cuius', case: 'genitivo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'cui', case: 'dativo', number: 'singolare', gender: 'm/f/n' },
+          { surface: 'quem', case: 'accusativo', number: 'singolare', gender: 'm' },
+          { surface: 'quam', case: 'accusativo', number: 'singolare', gender: 'f' },
+          { surface: 'quod', case: 'accusativo', number: 'singolare', gender: 'n' },
+          { surface: 'quo', case: 'ablativo', number: 'singolare', gender: 'm/n' },
+          { surface: 'qua', case: 'ablativo', number: 'singolare', gender: 'f' },
+          { surface: 'qui', case: 'nominativo', number: 'plurale', gender: 'm' },
+          { surface: 'quae', case: 'nominativo', number: 'plurale', gender: 'f' },
+          { surface: 'quae', case: 'nominativo', number: 'plurale', gender: 'n' },
+          { surface: 'quorum', case: 'genitivo', number: 'plurale', gender: 'm/n' },
+          { surface: 'quarum', case: 'genitivo', number: 'plurale', gender: 'f' },
+          { surface: 'quibus', case: 'dativo', number: 'plurale', gender: 'm/f/n' },
+          { surface: 'quos', case: 'accusativo', number: 'plurale', gender: 'm' },
+          { surface: 'quas', case: 'accusativo', number: 'plurale', gender: 'f' },
+          { surface: 'quae', case: 'accusativo', number: 'plurale', gender: 'n' },
+          { surface: 'quibus', case: 'ablativo', number: 'plurale', gender: 'm/f/n' }
+        ]
+      },
+      {
+        id: 'quis', lemma: 'quis, quid (interrogativo / indefinito)', pos: 'pronome', meaning: 'chi?, che cosa?',
+        customForms: [
+          { surface: 'quis', case: 'nominativo', number: 'singolare', gender: 'm/f' },
+          { surface: 'quid', case: 'nominativo', number: 'singolare', gender: 'n' },
+          { surface: 'quid', case: 'accusativo', number: 'singolare', gender: 'n' }
+        ]
+      },
+
+      // ----------------- VERBI (4 CONIUGAZIONI + IRREGOLARI) -----------------
+      // I Coniugazione
+      { id: 'amo', lemma: 'amo, -as, amavi, amatum, amare', pos: 'verbo', conj: 1, trans: true, pres: 'ama', perf: 'amav', sup: 'amat', inf: 'amare', meaning: 'amare' },
+      { id: 'laudo', lemma: 'laudo, -as, laudavi, laudatum, laudare', pos: 'verbo', conj: 1, trans: true, pres: 'lauda', perf: 'laudav', sup: 'laudat', inf: 'laudare', meaning: 'lodare' },
+      { id: 'voco', lemma: 'voco, -as, vocavi, vocatum, vocare', pos: 'verbo', conj: 1, trans: true, pres: 'voca', perf: 'vocav', sup: 'vocat', inf: 'vocare', meaning: 'chiamare, invocare' },
+      { id: 'paro', lemma: 'paro, -as, paravi, paratum, parare', pos: 'verbo', conj: 1, trans: true, pres: 'para', perf: 'parav', sup: 'parat', inf: 'parare', meaning: 'preparare, procurare' },
+      { id: 'do', lemma: 'do, das, dedi, datum, dare', pos: 'verbo', conj: 1, trans: true, dativeVerb: true, pres: 'da', perf: 'ded', sup: 'dat', inf: 'dare', pres1Sg: 'do', meaning: 'dare, offrire, concedere' },
+      { id: 'pugno', lemma: 'pugno, -as, pugnavi, pugnatum, pugnare', pos: 'verbo', conj: 1, trans: false, pres: 'pugna', perf: 'pugnav', sup: 'pugnat', inf: 'pugnare', meaning: 'combattere, lottare' },
+      { id: 'ambulo', lemma: 'ambulo, -as, ambulavi, ambulatum, ambulare', pos: 'verbo', conj: 1, trans: false, pres: 'ambula', perf: 'ambulav', sup: 'ambulat', inf: 'ambulare', meaning: 'camminare, passeggiare' },
+      { id: 'canto', lemma: 'canto, -as, cantavi, cantatum, cantare', pos: 'verbo', conj: 1, trans: true, pres: 'canta', perf: 'cantav', sup: 'cantat', inf: 'cantare', meaning: 'cantare, celebrare' },
+      { id: 'servo', lemma: 'servo, -as, servavi, servatum, servare', pos: 'verbo', conj: 1, trans: true, pres: 'serva', perf: 'servav', sup: 'servat', inf: 'servare', meaning: 'conservare, osservare, salvare' },
+
+      // II Coniugazione
+      { id: 'video', lemma: 'video, -es, vidi, visum, videre', pos: 'verbo', conj: 2, trans: true, declarandi: true, pres: 'vide', perf: 'vid', sup: 'vis', inf: 'videre', meaning: 'vedere, osservare' },
+      { id: 'habeo', lemma: 'habeo, -es, habui, habitum, habere', pos: 'verbo', conj: 2, trans: true, pres: 'habe', perf: 'habu', sup: 'habit', inf: 'habere', meaning: 'avere, possedere, ritenere' },
+      { id: 'timeo', lemma: 'timeo, -es, timui, -, timere', pos: 'verbo', conj: 2, trans: true, pres: 'time', perf: 'timu', sup: null, inf: 'timere', meaning: 'temere, aver paura' },
+      { id: 'moneo', lemma: 'moneo, -es, monui, monitum, monere', pos: 'verbo', conj: 2, trans: true, pres: 'mone', perf: 'monu', sup: 'monit', inf: 'monere', meaning: 'ammonire, avvertire' },
+      { id: 'teneo', lemma: 'teneo, -es, tenui, tentum, tenere', pos: 'verbo', conj: 2, trans: true, pres: 'tene', perf: 'tenu', sup: 'tent', inf: 'tenere', meaning: 'tenere, mantenere, occupare' },
+      { id: 'doceo', lemma: 'doceo, -es, docui, doctum, docere', pos: 'verbo', conj: 2, trans: true, pres: 'doce', perf: 'docu', sup: 'doct', inf: 'docere', meaning: 'insegnare, istruire' },
+      { id: 'deleo', lemma: 'deleo, -es, delevi, deletum, delere', pos: 'verbo', conj: 2, trans: true, pres: 'dele', perf: 'delev', sup: 'delet', inf: 'delere', meaning: 'distruggere, cancellare' },
+      { id: 'maneo', lemma: 'maneo, -es, mansi, mansum, manere', pos: 'verbo', conj: 2, trans: false, pres: 'mane', perf: 'mans', sup: 'mans', inf: 'manere', meaning: 'rimanere, restare' },
+
+      // III Coniugazione (e mista -io)
+      { id: 'dico', lemma: 'dico, -is, dixi, dictum, dicere', pos: 'verbo', conj: 3, trans: true, dativeVerb: true, declarandi: true, pres: 'dic', perf: 'dix', sup: 'dict', inf: 'dicere', impSg: 'dic', meaning: 'dire, affermare' },
+      { id: 'duco', lemma: 'duco, -is, duxi, ductum, ducere', pos: 'verbo', conj: 3, trans: true, pres: 'duc', perf: 'dux', sup: 'duct', inf: 'ducere', impSg: 'duc', meaning: 'condurre, guidare' },
+      { id: 'rego', lemma: 'rego, -is, rexi, rectum, regere', pos: 'verbo', conj: 3, trans: true, pres: 'reg', perf: 'rex', sup: 'rect', inf: 'regere', meaning: 'reggere, governare' },
+      { id: 'mitto', lemma: 'mitto, -is, misi, missum, mittere', pos: 'verbo', conj: 3, trans: true, dativeVerb: true, pres: 'mitt', perf: 'mis', sup: 'miss', inf: 'mittere', meaning: 'mandare, inviare' },
+      { id: 'scribo', lemma: 'scribo, -is, scripsi, scriptum, scribere', pos: 'verbo', conj: 3, trans: true, declarandi: true, pres: 'scrib', perf: 'scrips', sup: 'script', inf: 'scribere', meaning: 'scrivere' },
+      { id: 'vinco', lemma: 'vinco, -is, vici, victum, vincere', pos: 'verbo', conj: 3, trans: true, pres: 'vinc', perf: 'vic', sup: 'vict', inf: 'vincere', meaning: 'vincere, sconfiggere' },
+      { id: 'lego', lemma: 'lego, -is, legi, lectum, legere', pos: 'verbo', conj: 3, trans: true, pres: 'leg', perf: 'leg', sup: 'lect', inf: 'legere', meaning: 'leggere, raccogliere' },
+      { id: 'capio', lemma: 'capio, -is, cepi, captum, capere', pos: 'verbo', conj: '3mista', trans: true, pres: 'cap', perf: 'cep', sup: 'capt', inf: 'capere', meaning: 'prendere, catturare, conquistare' },
+      { id: 'facio', lemma: 'facio, -is, feci, factum, facere', pos: 'verbo', conj: '3mista', trans: true, pres: 'fac', perf: 'fec', sup: 'fact', inf: 'facere', impSg: 'fac', meaning: 'fare, compiere' },
+
+      // IV Coniugazione
+      { id: 'audio', lemma: 'audio, -is, audivi, auditum, audire', pos: 'verbo', conj: 4, trans: true, declarandi: true, pres: 'audi', perf: 'audiv', sup: 'audit', inf: 'audire', meaning: 'udire, ascoltare' },
+      { id: 'venio', lemma: 'venio, -is, veni, ventum, venire', pos: 'verbo', conj: 4, trans: false, pres: 'veni', perf: 'ven', sup: 'vent', inf: 'venire', meaning: 'venire, giungere' },
+      { id: 'invenio', lemma: 'invenio, -is, inveni, inventum, invenire', pos: 'verbo', conj: 4, trans: true, pres: 'inveni', perf: 'inven', sup: 'invent', inf: 'invenire', meaning: 'trovare, scoprire' },
+      { id: 'munio', lemma: 'munio, -is, munivi, munitum, munire', pos: 'verbo', conj: 4, trans: true, pres: 'muni', perf: 'muniv', sup: 'munit', inf: 'munire', meaning: 'fortificare, difendere' },
+      { id: 'scio', lemma: 'scio, -is, scivi, scitum, scire', pos: 'verbo', conj: 4, trans: true, declarandi: true, pres: 'sci', perf: 'sciv', sup: 'scit', inf: 'scire', meaning: 'sapere, conoscere' },
+
+      // Irregolari (sum, possum, fero, eo, volo)
+      { id: 'sum', lemma: 'sum, es, fui, esse', pos: 'verbo', conj: 'irregolare', trans: false, copulative: true, meaning: 'essere, esistere, trovarsi' },
+      { id: 'possum', lemma: 'possum, potes, potui, posse', pos: 'verbo', conj: 'irregolare', trans: false, meaning: 'potere, essere in grado' },
+      { id: 'fero', lemma: 'fero, fers, tuli, latum, ferre', pos: 'verbo', conj: 'irregolare', trans: true, dativeVerb: true, meaning: 'portare, sopportare, tramandare' },
+      { id: 'eo', lemma: 'eo, is, ivi (ii), itum, ire', pos: 'verbo', conj: 'irregolare', trans: false, meaning: 'andare' },
+      { id: 'volo', lemma: 'volo, vis, volui, velle', pos: 'verbo', conj: 'irregolare', trans: true, meaning: 'volere, desiderare' },
+
+      // ----------------- PREPOSIZIONI, CONGIUNZIONI E AVVERBI -----------------
+      { id: 'ad', lemma: 'ad', pos: 'preposizione', governs: ['accusativo'], meaning: 'verso, presso, fino a' },
+      { id: 'in', lemma: 'in', pos: 'preposizione', governs: ['accusativo', 'ablativo'], meaning: 'in, dentro (acc. moto / abl. stato)' },
+      { id: 'per', lemma: 'per', pos: 'preposizione', governs: ['accusativo'], meaning: 'attraverso, per mezzo di' },
+      { id: 'post', lemma: 'post', pos: 'preposizione', governs: ['accusativo'], meaning: 'dopo, dietro' },
+      { id: 'ante', lemma: 'ante', pos: 'preposizione', governs: ['accusativo'], meaning: 'davanti a, prima di' },
+      { id: 'contra', lemma: 'contra', pos: 'preposizione', governs: ['accusativo'], meaning: 'contro, di fronte a' },
+      { id: 'inter', lemma: 'inter', pos: 'preposizione', governs: ['accusativo'], meaning: 'tra, fra' },
+      { id: 'propter', lemma: 'propter', pos: 'preposizione', governs: ['accusativo'], meaning: 'a causa di, per' },
+      { id: 'cum_prep', lemma: 'cum', pos: 'preposizione', governs: ['ablativo'], meaning: 'con (compagnia, unione, modo)' },
+      { id: 'cum_conj', lemma: 'cum', pos: 'congiunzione', subordinating: true, meaning: 'quando, poiché, benché' },
+      { id: 'sine', lemma: 'sine', pos: 'preposizione', governs: ['ablativo'], meaning: 'senza' },
+      { id: 'ab', lemma: 'a / ab', pos: 'preposizione', governs: ['ablativo'], formsList: ['a', 'ab'], meaning: 'da (moto da luogo, agente)' },
+      { id: 'ex', lemma: 'e / ex', pos: 'preposizione', governs: ['ablativo'], formsList: ['e', 'ex'], meaning: 'da, fuori da' },
+      { id: 'de', lemma: 'de', pos: 'preposizione', governs: ['ablativo'], meaning: 'da, riguardo a, intorno a' },
+      { id: 'pro', lemma: 'pro', pos: 'preposizione', governs: ['ablativo'], meaning: 'davanti a, in difesa di' },
+      { id: 'sub', lemma: 'sub', pos: 'preposizione', governs: ['accusativo', 'ablativo'], meaning: 'sotto' },
+
+      // Congiunzioni coordinanti e subordinanti
+      { id: 'et', lemma: 'et', pos: 'congiunzione', meaning: 'e, anche' },
+      { id: 'atque', lemma: 'atque / ac', pos: 'congiunzione', formsList: ['atque', 'ac'], meaning: 'e, e inoltre' },
+      { id: 'sed', lemma: 'sed', pos: 'congiunzione', meaning: 'ma, bensì' },
+      { id: 'autem', lemma: 'autem', pos: 'congiunzione', meaning: 'invece, poi, d’altra parte' },
+      { id: 'nam', lemma: 'nam', pos: 'congiunzione', meaning: 'infatti' },
+      { id: 'enim', lemma: 'enim', pos: 'congiunzione', meaning: 'infatti' },
+      { id: 'itaque', lemma: 'itaque', pos: 'congiunzione', meaning: 'pertanto, dunque' },
+      { id: 'ergo', lemma: 'ergo', pos: 'congiunzione', meaning: 'dunque, perciò' },
+      { id: 'ut', lemma: 'ut', pos: 'congiunzione', subordinating: true, meaning: 'affinché, che, come, quando' },
+      { id: 'ne', lemma: 'ne', pos: 'congiunzione', subordinating: true, meaning: 'affinché non, che non' },
+      { id: 'quod_conj', lemma: 'quod', pos: 'congiunzione', subordinating: true, meaning: 'poiché, perché, il fatto che' },
+      { id: 'quia', lemma: 'quia', pos: 'congiunzione', subordinating: true, meaning: 'poiché, perché' },
+      { id: 'quamquam', lemma: 'quamquam', pos: 'congiunzione', subordinating: true, meaning: 'benché, sebbene' },
+      { id: 'si', lemma: 'si', pos: 'congiunzione', subordinating: true, meaning: 'se' },
+      { id: 'nisi', lemma: 'nisi', pos: 'congiunzione', subordinating: true, meaning: 'se non, a meno che' },
+      { id: 'dum', lemma: 'dum', pos: 'congiunzione', subordinating: true, meaning: 'mentre, finché' },
+
+      // Avverbi
+      { id: 'non', lemma: 'non', pos: 'avverbio', meaning: 'non' },
+      { id: 'semper', lemma: 'semper', pos: 'avverbio', meaning: 'sempre' },
+      { id: 'saepe', lemma: 'saepe', pos: 'avverbio', meaning: 'spesso' },
+      { id: 'nunc', lemma: 'nunc', pos: 'avverbio', meaning: 'ora, adesso' },
+      { id: 'tum', lemma: 'tum', pos: 'avverbio', meaning: 'allora, poi' },
+      { id: 'iam', lemma: 'iam', pos: 'avverbio', meaning: 'già, ormai' },
+      { id: 'hic_adv', lemma: 'hic (avv.)', pos: 'avverbio', formsList: ['hic'], meaning: 'qui, in questo luogo' },
+      { id: 'ibi', lemma: 'ibi', pos: 'avverbio', meaning: 'lì, in quel luogo' },
+      { id: 'bene', lemma: 'bene', pos: 'avverbio', meaning: 'bene' },
+      { id: 'male', lemma: 'male', pos: 'avverbio', meaning: 'male' },
+      { id: 'fortiter', lemma: 'fortiter', pos: 'avverbio', meaning: 'coraggiosamente, valorosamente' },
+      { id: 'celeriter', lemma: 'celeriter', pos: 'avverbio', meaning: 'velocemente, rapidamente' },
+      { id: 'valde', lemma: 'valde', pos: 'avverbio', meaning: 'molto, fortemente' }
+    ];
+
+    // =========================================================================
+    // 3. MOTORE MORFOLOGICO GENERATIVO COMPLETO
+    // =========================================================================
+
+    function generateNounForms(e) {
+      const s = e.stem;
+      const g = e.gender;
+      const out = [];
+      const add = (surf, c, num, note = '') => out.push({ surface: surf.toLowerCase(), case: c, number: num, gender: g, note });
+
+      if (e.decl === 1) {
+        const datAblPl = e.datAblPl || `${s}is`;
+        add(`${s}a`, 'nominativo', 'singolare');
+        add(`${s}ae`, 'genitivo', 'singolare', 'Sincretismo -ae (gen. sg.)');
+        add(`${s}ae`, 'dativo', 'singolare', 'Sincretismo -ae (dat. sg.)');
+        add(`${s}am`, 'accusativo', 'singolare');
+        add(`${s}a`, 'vocativo', 'singolare');
+        add(`${s}a`, 'ablativo', 'singolare');
+
+        add(`${s}ae`, 'nominativo', 'plurale', 'Sincretismo -ae (nom. pl.)');
+        add(`${s}arum`, 'genitivo', 'plurale');
+        add(datAblPl, 'dativo', 'plurale');
+        add(`${s}as`, 'accusativo', 'plurale');
+        add(`${s}ae`, 'vocativo', 'plurale', 'Sincretismo -ae (voc. pl.)');
+        add(datAblPl, 'ablativo', 'plurale');
+      } else if (e.decl === 2) {
+        if (e.subtype === 'us' || e.subtype === 'ius') {
+          add(`${s}us`, 'nominativo', 'singolare');
+          add(`${s}i`, 'genitivo', 'singolare', 'Sincretismo -i (gen. sg.)');
+          if (e.subtype === 'ius') add(s, 'genitivo', 'singolare', 'Genitivo contratto in -i');
+          add(`${s}o`, 'dativo', 'singolare');
+          add(`${s}um`, 'accusativo', 'singolare');
+          add(e.subtype === 'ius' ? s : `${s}e`, 'vocativo', 'singolare');
+          add(`${s}o`, 'ablativo', 'singolare');
+
+          add(`${s}i`, 'nominativo', 'plurale', 'Sincretismo -i (nom. pl.)');
+          add(`${s}orum`, 'genitivo', 'plurale');
+          add(`${s}is`, 'dativo', 'plurale');
+          add(`${s}os`, 'accusativo', 'plurale');
+          add(`${s}i`, 'vocativo', 'plurale', 'Sincretismo -i (voc. pl.)');
+          add(`${s}is`, 'ablativo', 'plurale');
+        } else if (e.subtype === 'er') {
+          add(e.nomSg, 'nominativo', 'singolare');
+          add(`${s}i`, 'genitivo', 'singolare', 'Sincretismo -i (gen. sg.)');
+          add(`${s}o`, 'dativo', 'singolare');
+          add(`${s}um`, 'accusativo', 'singolare');
+          add(e.nomSg, 'vocativo', 'singolare');
+          add(`${s}o`, 'ablativo', 'singolare');
+
+          add(`${s}i`, 'nominativo', 'plurale', 'Sincretismo -i (nom. pl.)');
+          add(`${s}orum`, 'genitivo', 'plurale');
+          add(`${s}is`, 'dativo', 'plurale');
+          add(`${s}os`, 'accusativo', 'plurale');
+          add(`${s}i`, 'vocativo', 'plurale');
+          add(`${s}is`, 'ablativo', 'plurale');
+        } else if (e.subtype === 'um') {
+          add(`${s}um`, 'nominativo', 'singolare');
+          add(`${s}i`, 'genitivo', 'singolare');
+          add(`${s}o`, 'dativo', 'singolare');
+          add(`${s}um`, 'accusativo', 'singolare');
+          add(`${s}um`, 'vocativo', 'singolare');
+          add(`${s}o`, 'ablativo', 'singolare');
+
+          add(`${s}a`, 'nominativo', 'plurale');
+          add(`${s}orum`, 'genitivo', 'plurale');
+          add(`${s}is`, 'dativo', 'plurale');
+          add(`${s}a`, 'accusativo', 'plurale');
+          add(`${s}a`, 'vocativo', 'plurale');
+          add(`${s}is`, 'ablativo', 'plurale');
+        }
+      } else if (e.decl === 3) {
+        const isNeut = e.subtype === 'cons_n' || e.subtype === 'i_n';
+        const isIStem = e.subtype === 'i_mf' || e.subtype === 'i_n';
+        add(e.nomSg, 'nominativo', 'singolare');
+        add(`${s}is`, 'genitivo', 'singolare');
+        add(`${s}i`, 'dativo', 'singolare');
+        add(isNeut ? e.nomSg : `${s}em`, 'accusativo', 'singolare');
+        add(e.nomSg, 'vocativo', 'singolare');
+        add(e.subtype === 'i_n' ? `${s}i` : `${s}e`, 'ablativo', 'singolare');
+
+        const nomAccPl = e.subtype === 'i_n' ? `${s}ia` : isNeut ? `${s}a` : `${s}es`;
+        const genPl = isIStem ? `${s}ium` : `${s}um`;
+        add(nomAccPl, 'nominativo', 'plurale');
+        add(genPl, 'genitivo', 'plurale');
+        add(`${s}ibus`, 'dativo', 'plurale');
+        add(nomAccPl, 'accusativo', 'plurale');
+        add(nomAccPl, 'vocativo', 'plurale');
+        add(`${s}ibus`, 'ablativo', 'plurale');
+      } else if (e.decl === 4) {
+        if (e.subtype === 'us') {
+          add(`${s}us`, 'nominativo', 'singolare', 'Sincretismo 4ª decl. -us (nom. sg.)');
+          add(`${s}us`, 'genitivo', 'singolare', 'Sincretismo 4ª decl. -us (gen. sg.)');
+          add(`${s}ui`, 'dativo', 'singolare');
+          add(`${s}um`, 'accusativo', 'singolare');
+          add(`${s}us`, 'vocativo', 'singolare', 'Sincretismo 4ª decl. -us (voc. sg.)');
+          add(`${s}u`, 'ablativo', 'singolare');
+
+          add(`${s}us`, 'nominativo', 'plurale', 'Sincretismo 4ª decl. -us (nom. pl.)');
+          add(`${s}uum`, 'genitivo', 'plurale');
+          add(`${s}ibus`, 'dativo', 'plurale');
+          add(`${s}us`, 'accusativo', 'plurale', 'Sincretismo 4ª decl. -us (acc. pl.)');
+          add(`${s}us`, 'vocativo', 'plurale', 'Sincretismo 4ª decl. -us (voc. pl.)');
+          add(`${s}ibus`, 'ablativo', 'plurale');
+        } else {
+          add(`${s}u`, 'nominativo', 'singolare');
+          add(`${s}us`, 'genitivo', 'singolare');
+          add(`${s}u`, 'dativo', 'singolare');
+          add(`${s}u`, 'accusativo', 'singolare');
+          add(`${s}u`, 'vocativo', 'singolare');
+          add(`${s}u`, 'ablativo', 'singolare');
+
+          add(`${s}ua`, 'nominativo', 'plurale');
+          add(`${s}uum`, 'genitivo', 'plurale');
+          add(`${s}ibus`, 'dativo', 'plurale');
+          add(`${s}ua`, 'accusativo', 'plurale');
+          add(`${s}ua`, 'vocativo', 'plurale');
+          add(`${s}ibus`, 'ablativo', 'plurale');
+        }
+      } else if (e.decl === 5) {
+        add(`${s}es`, 'nominativo', 'singolare', 'Sincretismo 5ª decl. -es (nom. sg.)');
+        add(`${s}ei`, 'genitivo', 'singolare', 'Sincretismo 5ª decl. -ei (gen. sg.)');
+        add(`${s}ei`, 'dativo', 'singolare', 'Sincretismo 5ª decl. -ei (dat. sg.)');
+        add(`${s}em`, 'accusativo', 'singolare');
+        add(`${s}es`, 'vocativo', 'singolare');
+        add(`${s}e`, 'ablativo', 'singolare');
+
+        add(`${s}es`, 'nominativo', 'plurale', 'Sincretismo 5ª decl. -es (nom. pl.)');
+        add(`${s}erum`, 'genitivo', 'plurale');
+        add(`${s}ebus`, 'dativo', 'plurale');
+        add(`${s}es`, 'accusativo', 'plurale', 'Sincretismo 5ª decl. -es (acc. pl.)');
+        add(`${s}es`, 'vocativo', 'plurale');
+        add(`${s}ebus`, 'ablativo', 'plurale');
+      }
+      return out;
+    }
+
+    function generateAdj1ClassStemForms(stem, nomMOverride = null, extraMeta = {}) {
+      const out = [];
+      const add = (surf, c, num, gen) =>
+        out.push({ surface: surf.toLowerCase(), case: c, number: num, gender: gen, ...extraMeta });
+
+      const nomM = nomMOverride || `${stem}us`;
+      const vocM = nomMOverride || `${stem}e`;
+
+      // Maschile
+      add(nomM, 'nominativo', 'singolare', 'm');
+      add(`${stem}i`, 'genitivo', 'singolare', 'm');
+      add(`${stem}o`, 'dativo', 'singolare', 'm');
+      add(`${stem}um`, 'accusativo', 'singolare', 'm');
+      add(vocM, 'vocativo', 'singolare', 'm');
+      add(`${stem}o`, 'ablativo', 'singolare', 'm');
+
+      add(`${stem}i`, 'nominativo', 'plurale', 'm');
+      add(`${stem}orum`, 'genitivo', 'plurale', 'm');
+      add(`${stem}is`, 'dativo', 'plurale', 'm');
+      add(`${stem}os`, 'accusativo', 'plurale', 'm');
+      add(`${stem}i`, 'vocativo', 'plurale', 'm');
+      add(`${stem}is`, 'ablativo', 'plurale', 'm');
+
+      // Femminile
+      add(`${stem}a`, 'nominativo', 'singolare', 'f');
+      add(`${stem}ae`, 'genitivo', 'singolare', 'f');
+      add(`${stem}ae`, 'dativo', 'singolare', 'f');
+      add(`${stem}am`, 'accusativo', 'singolare', 'f');
+      add(`${stem}a`, 'vocativo', 'singolare', 'f');
+      add(`${stem}a`, 'ablativo', 'singolare', 'f');
+
+      add(`${stem}ae`, 'nominativo', 'plurale', 'f');
+      add(`${stem}arum`, 'genitivo', 'plurale', 'f');
+      add(`${stem}is`, 'dativo', 'plurale', 'f');
+      add(`${stem}as`, 'accusativo', 'plurale', 'f');
+      add(`${stem}ae`, 'vocativo', 'plurale', 'f');
+      add(`${stem}is`, 'ablativo', 'plurale', 'f');
+
+      // Neutro
+      add(`${stem}um`, 'nominativo', 'singolare', 'n');
+      add(`${stem}i`, 'genitivo', 'singolare', 'n');
+      add(`${stem}o`, 'dativo', 'singolare', 'n');
+      add(`${stem}um`, 'accusativo', 'singolare', 'n');
+      add(`${stem}um`, 'vocativo', 'singolare', 'n');
+      add(`${stem}o`, 'ablativo', 'singolare', 'n');
+
+      add(`${stem}a`, 'nominativo', 'plurale', 'n');
+      add(`${stem}orum`, 'genitivo', 'plurale', 'n');
+      add(`${stem}is`, 'dativo', 'plurale', 'n');
+      add(`${stem}a`, 'accusativo', 'plurale', 'n');
+      add(`${stem}a`, 'vocativo', 'plurale', 'n');
+      add(`${stem}is`, 'ablativo', 'plurale', 'n');
+
+      return out;
+    }
+
+    function generateAdjectiveForms(e) {
+      const s = e.stem;
+      const out = [];
+      const add = (surf, c, num, gen, note = '') => out.push({ surface: surf.toLowerCase(), case: c, number: num, gender: gen, note });
+
+      if (e.degree === 'comparativo') {
+        // Comparativo di maggioranza (3ª decl. tema in consonante: -ior m/f, -ius n)
+        ['m', 'f'].forEach((g) => {
+          add(s, 'nominativo', 'singolare', g, 'Comparativo di maggioranza');
+          add(`${s}is`, 'genitivo', 'singolare', g);
+          add(`${s}i`, 'dativo', 'singolare', g);
+          add(`${s}em`, 'accusativo', 'singolare', g);
+          add(s, 'vocativo', 'singolare', g);
+          add(`${s}e`, 'ablativo', 'singolare', g);
+
+          add(`${s}es`, 'nominativo', 'plurale', g);
+          add(`${s}um`, 'genitivo', 'plurale', g);
+          add(`${s}ibus`, 'dativo', 'plurale', g);
+          add(`${s}es`, 'accusativo', 'plurale', g);
+          add(`${s}es`, 'vocativo', 'plurale', g);
+          add(`${s}ibus`, 'ablativo', 'plurale', g);
+        });
+        add(e.nomN, 'nominativo', 'singolare', 'n', 'Comparativo neutro (-ius)');
+        add(`${s}is`, 'genitivo', 'singolare', 'n');
+        add(`${s}i`, 'dativo', 'singolare', 'n');
+        add(e.nomN, 'accusativo', 'singolare', 'n');
+        add(e.nomN, 'vocativo', 'singolare', 'n');
+        add(`${s}e`, 'ablativo', 'singolare', 'n');
+
+        add(`${s}a`, 'nominativo', 'plurale', 'n');
+        add(`${s}um`, 'genitivo', 'plurale', 'n');
+        add(`${s}ibus`, 'dativo', 'plurale', 'n');
+        add(`${s}a`, 'accusativo', 'plurale', 'n');
+        add(`${s}a`, 'vocativo', 'plurale', 'n');
+        add(`${s}ibus`, 'ablativo', 'plurale', 'n');
+        return out;
+      }
+
+      if (e.adjClass === 1) {
+        return generateAdj1ClassStemForms(s, e.subtype === 'er' ? e.nomM : null);
+      }
+
+      // II classe
+      const nomM = e.subtype === '3uscite' ? e.nomM : e.subtype === '2uscite' ? `${s}is` : e.nomSg;
+      const nomF = e.subtype === '1uscita' ? e.nomSg : `${s}is`;
+      const nomN = e.subtype === '1uscita' ? e.nomSg : `${s}e`;
+
+      [
+        ['m', nomM],
+        ['f', nomF]
+      ].forEach(([g, nomSg]) => {
+        add(nomSg, 'nominativo', 'singolare', g);
+        add(`${s}is`, 'genitivo', 'singolare', g);
+        add(`${s}i`, 'dativo', 'singolare', g);
+        add(`${s}em`, 'accusativo', 'singolare', g);
+        add(nomSg, 'vocativo', 'singolare', g);
+        add(`${s}i`, 'ablativo', 'singolare', g);
+
+        add(`${s}es`, 'nominativo', 'plurale', g);
+        add(`${s}ium`, 'genitivo', 'plurale', g);
+        add(`${s}ibus`, 'dativo', 'plurale', g);
+        add(`${s}es`, 'accusativo', 'plurale', g);
+        add(`${s}es`, 'vocativo', 'plurale', g);
+        add(`${s}ibus`, 'ablativo', 'plurale', g);
+      });
+
+      add(nomN, 'nominativo', 'singolare', 'n');
+      add(`${s}is`, 'genitivo', 'singolare', 'n');
+      add(`${s}i`, 'dativo', 'singolare', 'n');
+      add(nomN, 'accusativo', 'singolare', 'n');
+      add(nomN, 'vocativo', 'singolare', 'n');
+      add(`${s}i`, 'ablativo', 'singolare', 'n');
+
+      add(`${s}ia`, 'nominativo', 'plurale', 'n');
+      add(`${s}ium`, 'genitivo', 'plurale', 'n');
+      add(`${s}ibus`, 'dativo', 'plurale', 'n');
+      add(`${s}ia`, 'accusativo', 'plurale', 'n');
+      add(`${s}ia`, 'vocativo', 'plurale', 'n');
+      add(`${s}ibus`, 'ablativo', 'plurale', 'n');
+
+      return out;
+    }
+
+    function generateParticiplePresentForms(nomSg, stem) {
+      const out = [];
+      const add = (surf, c, num, gen) =>
+        out.push({
+          surface: surf.toLowerCase(),
+          case: c,
+          number: num,
+          gender: gen,
+          mood: 'participio',
+          tense: 'presente',
+          voice: 'attiva',
+          note: 'Participio presente attivo'
+        });
+
+      ['m', 'f'].forEach((g) => {
+        add(nomSg, 'nominativo', 'singolare', g);
+        add(`${stem}is`, 'genitivo', 'singolare', g);
+        add(`${stem}i`, 'dativo', 'singolare', g);
+        add(`${stem}em`, 'accusativo', 'singolare', g);
+        add(nomSg, 'vocativo', 'singolare', g);
+        add(`${stem}e`, 'ablativo', 'singolare', g);
+        add(`${stem}i`, 'ablativo', 'singolare', g);
+
+        add(`${stem}es`, 'nominativo', 'plurale', g);
+        add(`${stem}ium`, 'genitivo', 'plurale', g);
+        add(`${stem}ibus`, 'dativo', 'plurale', g);
+        add(`${stem}es`, 'accusativo', 'plurale', g);
+        add(`${stem}es`, 'vocativo', 'plurale', g);
+        add(`${stem}ibus`, 'ablativo', 'plurale', g);
+      });
+
+      add(nomSg, 'nominativo', 'singolare', 'n');
+      add(`${stem}is`, 'genitivo', 'singolare', 'n');
+      add(`${stem}i`, 'dativo', 'singolare', 'n');
+      add(nomSg, 'accusativo', 'singolare', 'n');
+      add(nomSg, 'vocativo', 'singolare', 'n');
+      add(`${stem}e`, 'ablativo', 'singolare', 'n');
+      add(`${stem}i`, 'ablativo', 'singolare', 'n');
+
+      add(`${stem}ia`, 'nominativo', 'plurale', 'n');
+      add(`${stem}ium`, 'genitivo', 'plurale', 'n');
+      add(`${stem}ibus`, 'dativo', 'plurale', 'n');
+      add(`${stem}ia`, 'accusativo', 'plurale', 'n');
+      add(`${stem}ia`, 'vocativo', 'plurale', 'n');
+      add(`${stem}ibus`, 'ablativo', 'plurale', 'n');
+
+      return out;
+    }
+
+    function generateIrregularVerbForms(e) {
+      const out = [];
+      const addF = (surf, tense, mood, voice, p, n, note = '') =>
+        out.push({ surface: surf.toLowerCase(), tense, mood, voice, person: p, number: n, note });
+
+      const addMatrix = (tense, mood, voice, arr) => {
+        PERSONS.forEach((slot, i) => {
+          if (arr[i]) addF(arr[i], tense, mood, voice, slot.p, slot.n);
+        });
+      };
+
+      if (e.id === 'sum') {
+        addMatrix('presente', 'indicativo', 'attiva', ['sum', 'es', 'est', 'sumus', 'estis', 'sunt']);
+        addMatrix('imperfetto', 'indicativo', 'attiva', ['eram', 'eras', 'erat', 'eramus', 'eratis', 'erant']);
+        addMatrix('futuro semplice', 'indicativo', 'attiva', ['ero', 'eris', 'erit', 'erimus', 'eritis', 'erunt']);
+        addMatrix('perfetto', 'indicativo', 'attiva', ['fui', 'fuisti', 'fuit', 'fuimus', 'fuistis', 'fuerunt']);
+        addMatrix('piuccheperfetto', 'indicativo', 'attiva', ['fueram', 'fueras', 'fuerat', 'fueramus', 'fueratis', 'fuerant']);
+        addMatrix('futuro anteriore', 'indicativo', 'attiva', ['fuero', 'fueris', 'fuerit', 'fuerimus', 'fueritis', 'fuerint']);
+
+        addMatrix('presente', 'congiuntivo', 'attiva', ['sim', 'sis', 'sit', 'simus', 'sitis', 'sint']);
+        addMatrix('imperfetto', 'congiuntivo', 'attiva', ['essem', 'esses', 'esset', 'essemus', 'essetis', 'essent']);
+        addMatrix('perfetto', 'congiuntivo', 'attiva', ['fuerim', 'fueris', 'fuerit', 'fuerimus', 'fueritis', 'fuerint']);
+        addMatrix('piuccheperfetto', 'congiuntivo', 'attiva', ['fuissem', 'fuisses', 'fuisset', 'fuissemus', 'fuissetis', 'fuissent']);
+
+        addF('es', 'presente', 'imperativo', 'attiva', '2ª', 'singolare');
+        addF('este', 'presente', 'imperativo', 'attiva', '2ª', 'plurale');
+        addF('esse', 'presente', 'infinito', 'attiva', null, null);
+        addF('fuisse', 'perfetto', 'infinito', 'attiva', null, null);
+        addF('fore', 'futuro', 'infinito', 'attiva', null, null);
+        out.push(...generateAdj1ClassStemForms('futur', null, { mood: 'participio', tense: 'futuro', voice: 'attiva', note: 'Participio futuro' }));
+      } else if (e.id === 'possum') {
+        addMatrix('presente', 'indicativo', 'attiva', ['possum', 'potes', 'potest', 'possumus', 'potestis', 'possunt']);
+        addMatrix('imperfetto', 'indicativo', 'attiva', ['poteram', 'poteras', 'poterat', 'poteramus', 'poteratis', 'poterant']);
+        addMatrix('futuro semplice', 'indicativo', 'attiva', ['potero', 'poteris', 'poterit', 'poterimus', 'poteritis', 'poterunt']);
+        addMatrix('perfetto', 'indicativo', 'attiva', ['potui', 'potuisti', 'potuit', 'potuimus', 'potuistis', 'potuerunt']);
+        addMatrix('presente', 'congiuntivo', 'attiva', ['possim', 'possis', 'possit', 'possimus', 'possitis', 'possint']);
+        addMatrix('imperfetto', 'congiuntivo', 'attiva', ['possem', 'posses', 'posset', 'possemus', 'possetis', 'possent']);
+        addF('posse', 'presente', 'infinito', 'attiva', null, null);
+        addF('potuisse', 'perfetto', 'infinito', 'attiva', null, null);
+      } else if (e.id === 'fero') {
+        addMatrix('presente', 'indicativo', 'attiva', ['fero', 'fers', 'fert', 'ferimus', 'fertis', 'ferunt']);
+        addMatrix('presente', 'indicativo', 'passiva', ['feror', 'ferris', 'fertur', 'ferimur', 'ferimini', 'feruntur']);
+        addMatrix('imperfetto', 'indicativo', 'attiva', ['ferebam', 'ferebas', 'ferebat', 'ferebamus', 'ferebatis', 'ferebant']);
+        addMatrix('futuro semplice', 'indicativo', 'attiva', ['feram', 'feres', 'feret', 'feremus', 'feretis', 'ferent']);
+        addMatrix('perfetto', 'indicativo', 'attiva', ['tuli', 'tulisti', 'tulit', 'tulimus', 'tulistis', 'tulerunt']);
+        addMatrix('presente', 'congiuntivo', 'attiva', ['feram', 'feras', 'ferat', 'feramus', 'feratis', 'ferant']);
+        addMatrix('imperfetto', 'congiuntivo', 'attiva', ['ferrem', 'ferres', 'ferret', 'ferremus', 'ferretis', 'ferrent']);
+        addF('fer', 'presente', 'imperativo', 'attiva', '2ª', 'singolare');
+        addF('ferte', 'presente', 'imperativo', 'attiva', '2ª', 'plurale');
+        addF('ferre', 'presente', 'infinito', 'attiva', null, null);
+        addF('ferri', 'presente', 'infinito', 'passiva', null, null);
+        addF('tulisse', 'perfetto', 'infinito', 'attiva', null, null);
+        out.push(...generateAdj1ClassStemForms('lat', null, { mood: 'participio', tense: 'perfetto', voice: 'passiva', note: 'Participio perfetto passivo' }));
+      } else if (e.id === 'eo') {
+        addMatrix('presente', 'indicativo', 'attiva', ['eo', 'is', 'it', 'imus', 'itis', 'eunt']);
+        addMatrix('imperfetto', 'indicativo', 'attiva', ['ibam', 'ibas', 'ibat', 'ibamus', 'ibatis', 'ibant']);
+        addMatrix('futuro semplice', 'indicativo', 'attiva', ['ibo', 'ibis', 'ibit', 'ibimus', 'ibitis', 'ibunt']);
+        addMatrix('perfetto', 'indicativo', 'attiva', ['ivi', 'ivisti', 'ivit', 'ivimus', 'ivistis', 'iverunt']);
+        addMatrix('presente', 'congiuntivo', 'attiva', ['eam', 'eas', 'eat', 'eamus', 'eatis', 'eant']);
+        addMatrix('imperfetto', 'congiuntivo', 'attiva', ['irem', 'ires', 'iret', 'iremus', 'iretis', 'irent']);
+        addF('i', 'presente', 'imperativo', 'attiva', '2ª', 'singolare');
+        addF('ite', 'presente', 'imperativo', 'attiva', '2ª', 'plurale');
+        addF('ire', 'presente', 'infinito', 'attiva', null, null);
+        addF('ivisse', 'perfetto', 'infinito', 'attiva', null, null);
+      } else if (e.id === 'volo') {
+        addMatrix('presente', 'indicativo', 'attiva', ['volo', 'vis', 'vult', 'volumus', 'vultis', 'volunt']);
+        addMatrix('imperfetto', 'indicativo', 'attiva', ['volebam', 'volebas', 'volebat', 'volebamus', 'volebatis', 'volebant']);
+        addMatrix('futuro semplice', 'indicativo', 'attiva', ['volam', 'voles', 'volet', 'volemus', 'voletis', 'volent']);
+        addMatrix('perfetto', 'indicativo', 'attiva', ['volui', 'voluisti', 'voluit', 'voluimus', 'voluistis', 'voluerunt']);
+        addMatrix('presente', 'congiuntivo', 'attiva', ['velim', 'velis', 'velit', 'velimus', 'velitis', 'velint']);
+        addMatrix('imperfetto', 'congiuntivo', 'attiva', ['vellem', 'velles', 'vellet', 'vellemus', 'velletis', 'vellent']);
+        addF('velle', 'presente', 'infinito', 'attiva', null, null);
+        addF('voluisse', 'perfetto', 'infinito', 'attiva', null, null);
+      }
+      return out;
+    }
+
+    function generateVerbForms(e) {
+      if (e.conj === 'irregolare') return generateIrregularVerbForms(e);
+
+      const out = [];
+      const addF = (surf, tense, mood, voice, p, n, note = '') =>
+        out.push({ surface: surf.toLowerCase(), tense, mood, voice, person: p, number: n, note });
+
+      const addMatrix = (tense, mood, voice, arr) => {
+        PERSONS.forEach((slot, i) => addF(arr[i], tense, mood, voice, slot.p, slot.n));
+      };
+
+      const c = e.conj;
+      const ps = e.pres;
+      const pfs = e.perf;
+      const sup = e.sup;
+
+      // 1. INDICATIVO PRESENTE ATTIVO E PASSIVO
+      if (c === 1) {
+        const stemNoA = ps.slice(0, -1);
+        const sg1Act = e.pres1Sg || `${stemNoA}o`;
+        addMatrix('presente', 'indicativo', 'attiva', [sg1Act, `${ps}s`, `${ps}t`, `${ps}mus`, `${ps}tis`, `${ps}nt`]);
+        addMatrix('presente', 'indicativo', 'passiva', [`${stemNoA}or`, `${ps}ris`, `${ps}tur`, `${ps}mur`, `${ps}mini`, `${ps}ntur`]);
+      } else if (c === 2) {
+        addMatrix('presente', 'indicativo', 'attiva', [`${ps}o`, `${ps}s`, `${ps}t`, `${ps}mus`, `${ps}tis`, `${ps}nt`]);
+        addMatrix('presente', 'indicativo', 'passiva', [`${ps}or`, `${ps}ris`, `${ps}tur`, `${ps}mur`, `${ps}mini`, `${ps}ntur`]);
+      } else if (c === 3) {
+        addMatrix('presente', 'indicativo', 'attiva', [`${ps}o`, `${ps}is`, `${ps}it`, `${ps}imus`, `${ps}itis`, `${ps}unt`]);
+        addMatrix('presente', 'indicativo', 'passiva', [`${ps}or`, `${ps}eris`, `${ps}itur`, `${ps}imur`, `${ps}imini`, `${ps}untur`]);
+      } else if (c === '3mista') {
+        addMatrix('presente', 'indicativo', 'attiva', [`${ps}io`, `${ps}is`, `${ps}it`, `${ps}imus`, `${ps}itis`, `${ps}iunt`]);
+        addMatrix('presente', 'indicativo', 'passiva', [`${ps}ior`, `${ps}eris`, `${ps}itur`, `${ps}imur`, `${ps}imini`, `${ps}iuntur`]);
+      } else if (c === 4) {
+        addMatrix('presente', 'indicativo', 'attiva', [`${ps}o`, `${ps}s`, `${ps}t`, `${ps}mus`, `${ps}tis`, `${ps}unt`]);
+        addMatrix('presente', 'indicativo', 'passiva', [`${ps}or`, `${ps}ris`, `${ps}tur`, `${ps}mur`, `${ps}mini`, `${ps}untur`]);
+      }
+
+      // 2. INDICATIVO IMPERFETTO ATTIVO E PASSIVO
+      const impfStem = c === 1 || c === 2 ? `${ps}ba` : c === '3mista' ? `${ps}ieba` : `${ps}eba`;
+      addMatrix('imperfetto', 'indicativo', 'attiva', [`${impfStem}m`, `${impfStem}s`, `${impfStem}t`, `${impfStem}mus`, `${impfStem}tis`, `${impfStem}nt`]);
+      addMatrix('imperfetto', 'indicativo', 'passiva', [`${impfStem}r`, `${impfStem}ris`, `${impfStem}tur`, `${impfStem}mur`, `${impfStem}mini`, `${impfStem}ntur`]);
+
+      // 3. INDICATIVO FUTURO SEMPLICE ATTIVO E PASSIVO
+      if (c === 1 || c === 2) {
+        addMatrix('futuro semplice', 'indicativo', 'attiva', [`${ps}bo`, `${ps}bis`, `${ps}bit`, `${ps}bimus`, `${ps}bitis`, `${ps}bunt`]);
+        addMatrix('futuro semplice', 'indicativo', 'passiva', [`${ps}bor`, `${ps}beris`, `${ps}bitur`, `${ps}bimur`, `${ps}bimini`, `${ps}buntur`]);
+      } else {
+        const futBase = c === '3mista' ? `${ps}i` : ps;
+        addMatrix('futuro semplice', 'indicativo', 'attiva', [`${futBase}am`, `${futBase}es`, `${futBase}et`, `${futBase}emus`, `${futBase}etis`, `${futBase}ent`]);
+        addMatrix('futuro semplice', 'indicativo', 'passiva', [`${futBase}ar`, `${futBase}eris`, `${futBase}etur`, `${futBase}emur`, `${futBase}emini`, `${futBase}entur`]);
+      }
+
+      // 4. INDICATIVO PERFETTO, PIUCCHEPERFETTO E FUTURO ANTERIORE ATTIVO
+      addMatrix('perfetto', 'indicativo', 'attiva', [`${pfs}i`, `${pfs}isti`, `${pfs}it`, `${pfs}imus`, `${pfs}istis`, `${pfs}erunt`]);
+      addMatrix('piuccheperfetto', 'indicativo', 'attiva', [`${pfs}eram`, `${pfs}eras`, `${pfs}erat`, `${pfs}eramus`, `${pfs}eratis`, `${pfs}erant`]);
+      addMatrix('futuro anteriore', 'indicativo', 'attiva', [`${pfs}ero`, `${pfs}eris`, `${pfs}erit`, `${pfs}erimus`, `${pfs}eritis`, `${pfs}erint`]);
+
+      // 5. CONGIUNTIVO PRESENTE ATTIVO E PASSIVO
+      if (c === 1) {
+        const s1 = ps.slice(0, -1);
+        addMatrix('presente', 'congiuntivo', 'attiva', [`${s1}em`, `${s1}es`, `${s1}et`, `${s1}emus`, `${s1}etis`, `${s1}ent`]);
+        addMatrix('presente', 'congiuntivo', 'passiva', [`${s1}er`, `${s1}eris`, `${s1}etur`, `${s1}emur`, `${s1}emini`, `${s1}entur`]);
+      } else {
+        const cPresBase = c === '3mista' ? `${ps}i` : ps;
+        addMatrix('presente', 'congiuntivo', 'attiva', [`${cPresBase}am`, `${cPresBase}as`, `${cPresBase}at`, `${cPresBase}amus`, `${cPresBase}atis`, `${cPresBase}ant`]);
+        addMatrix('presente', 'congiuntivo', 'passiva', [`${cPresBase}ar`, `${cPresBase}aris`, `${cPresBase}atur`, `${cPresBase}amur`, `${cPresBase}amini`, `${cPresBase}antur`]);
+      }
+
+      // 6. CONGIUNTIVO IMPERFETTO ATTIVO E PASSIVO (Infinito presente + desinenze)
+      addMatrix('imperfetto', 'congiuntivo', 'attiva', [`${e.inf}m`, `${e.inf}s`, `${e.inf}t`, `${e.inf}mus`, `${e.inf}tis`, `${e.inf}nt`]);
+      addMatrix('imperfetto', 'congiuntivo', 'passiva', [`${e.inf}r`, `${e.inf}ris`, `${e.inf}tur`, `${e.inf}mur`, `${e.inf}mini`, `${e.inf}ntur`]);
+
+      // 7. CONGIUNTIVO PERFETTO E PIUCCHEPERFETTO ATTIVO
+      addMatrix('perfetto', 'congiuntivo', 'attiva', [`${pfs}erim`, `${pfs}eris`, `${pfs}erit`, `${pfs}erimus`, `${pfs}eritis`, `${pfs}erint`]);
+      addMatrix('piuccheperfetto', 'congiuntivo', 'attiva', [`${pfs}issem`, `${pfs}isses`, `${pfs}isset`, `${pfs}issemus`, `${pfs}issetis`, `${pfs}issent`]);
+
+      // 8. IMPERATIVO PRESENTE ATTIVO
+      if (c === 1 || c === 2 || c === 4) {
+        addF(ps, 'presente', 'imperativo', 'attiva', '2ª', 'singolare');
+        addF(`${ps}te`, 'presente', 'imperativo', 'attiva', '2ª', 'plurale');
+      } else {
+        addF(e.impSg || `${ps}e`, 'presente', 'imperativo', 'attiva', '2ª', 'singolare');
+        addF(`${ps}ite`, 'presente', 'imperativo', 'attiva', '2ª', 'plurale');
+      }
+
+      // 9. INFINITI (PRESENTE ATT/PASS, PERFETTO ATT)
+      addF(e.inf, 'presente', 'infinito', 'attiva', null, null);
+      if (c === 3 || c === '3mista') {
+        addF(`${ps}i`, 'presente', 'infinito', 'passiva', null, null);
+      } else {
+        addF(`${e.inf.slice(0, -1)}i`, 'presente', 'infinito', 'passiva', null, null);
+      }
+      addF(`${pfs}isse`, 'perfetto', 'infinito', 'attiva', null, null);
+
+      // 10. PARTICIPIO PRESENTE ATTIVO (-ns, -ntis)
+      const partPresStem = c === 1 || c === 2 ? `${ps}nt` : c === '3mista' ? `${ps}ient` : `${ps}ent`;
+      const partPresNom = c === 1 || c === 2 ? `${ps}ns` : c === '3mista' ? `${ps}iens` : `${ps}ens`;
+      out.push(...generateParticiplePresentForms(partPresNom, partPresStem));
+
+      // 11. GERUNDIO E GERUNDIVO (-ndus, -a, -um)
+      const gerStem = c === 1 || c === 2 ? `${ps}nd` : c === '3mista' ? `${ps}iend` : `${ps}end`;
+      addF(`${gerStem}i`, 'presente', 'gerundio', 'attiva', null, null, 'Gerundio genitivo');
+      addF(`${gerStem}o`, 'presente', 'gerundio', 'attiva', null, null, 'Gerundio dativo/ablativo');
+      addF(`${gerStem}um`, 'presente', 'gerundio', 'attiva', null, null, 'Gerundio accusativo (es. ad + acc.)');
+      out.push(
+        ...generateAdj1ClassStemForms(gerStem, null, {
+          mood: 'gerundivo',
+          tense: 'presente',
+          voice: 'passiva',
+          note: 'Gerundivo (idea di dovere/necessità)'
+        })
+      );
+
+      // 12. PARTICIPIO PERFETTO PASSIVO, PARTICIPIO FUTURO ATTIVO E SUPINO
+      if (sup) {
+        out.push(
+          ...generateAdj1ClassStemForms(sup, null, {
+            mood: 'participio',
+            tense: 'perfetto',
+            voice: 'passiva',
+            note: 'Participio perfetto passivo'
+          })
+        );
+        out.push(
+          ...generateAdj1ClassStemForms(`${sup}ur`, null, {
+            mood: 'participio',
+            tense: 'futuro',
+            voice: 'attiva',
+            note: 'Participio futuro attivo'
+          })
+        );
+        addF(`${sup}um`, 'presente', 'supino', 'attiva', null, null, 'Supino attivo in -um (scopo con verbi di moto)');
+        addF(`${sup}u`, 'presente', 'supino', 'passiva', null, null, 'Supino passivo in -u');
+      }
+
+      return out;
+    }
+
+    function generateFormsForEntry(e) {
+      if (e.pos === 'sostantivo') return generateNounForms(e);
+      if (e.pos === 'aggettivo') return generateAdjectiveForms(e);
+      if (e.pos === 'verbo') return generateVerbForms(e);
+      if (e.customForms) return e.customForms.map((f) => ({ ...f, surface: f.surface.toLowerCase() }));
+      if (e.formsList) return e.formsList.map((surf) => ({ surface: surf.toLowerCase(), note: e.meaning }));
+      return [{ surface: e.lemma.toLowerCase(), note: e.meaning }];
+    }
+
+    function formatEntryLabel(e) {
+      if (e.pos === 'sostantivo') return `${e.lemma}, ${e.genitive} (${e.gender}., ${e.decl}ª decl.)`;
+      if (e.pos === 'aggettivo') return `${e.lemma} (agg.${e.degree ? ` ${e.degree}` : ` ${e.adjClass === 1 ? 'I' : 'II'} cl.`})`;
+      if (e.pos === 'verbo') return `${e.lemma} (${e.conj === 'irregolare' ? 'irreg.' : `${e.conj}ª coniug.`})`;
+      if (e.pos === 'preposizione') return `${e.lemma} (prep. + ${e.governs.join('/')})`;
+      return `${e.lemma} (${e.pos})`;
+    }
+
+    function buildGlobalIndex(db) {
+      const idx = new Map();
+      let totalForms = 0;
+
+      for (const entry of db) {
+        const forms = generateFormsForEntry(entry);
+        entry._forms = forms;
+        totalForms += forms.length;
+
+        for (const f of forms) {
+          if (!idx.has(f.surface)) idx.set(f.surface, []);
+          idx.get(f.surface).push({
+            entryId: entry.id,
+            lemma: entry.lemma,
+            entryHeader: formatEntryLabel(entry),
+            pos: entry.pos,
+            decl: entry.decl || null,
+            conj: entry.conj || null,
+            trans: Boolean(entry.trans),
+            copulative: Boolean(entry.copulative),
+            dativeVerb: Boolean(entry.dativeVerb),
+            declarandi: Boolean(entry.declarandi),
+            isRelative: Boolean(entry.isRelative),
+            subordinating: Boolean(entry.subordinating),
+            governs: entry.governs || null,
+            meaning: entry.meaning,
+            case: f.case || null,
+            number: f.number || null,
+            gender: f.gender || entry.gender || null,
+            person: f.person || null,
+            tense: f.tense || null,
+            mood: f.mood || null,
+            voice: f.voice || null,
+            note: f.note || ''
+          });
+        }
+      }
+
+      return { index: idx, totalForms };
+    }
+
+    const { index: MORPH_INDEX, totalForms: TOTAL_GENERATED_FORMS } = buildGlobalIndex(LEXICON_DB);
+
+    // =========================================================================
+    // 4. NORMALIZZAZIONE, TOKENIZZAZIONE E MOTORE DI DISAMBIGUAZIONE (FASI 1–4)
+    // =========================================================================
+
+    function normalizeLatinWord(raw) {
+      // 1. Rimozione segni diacritici / macron (ā->a, ē->e, ī->i, ō->o, ū->u, ȳ->y)
+      let clean = raw
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+      // 2. Rimozione punteggiatura iniziale e finale
+      clean = clean.replace(/^[^a-z]+|[^a-z]+$/gi, '');
+
+      // 3. Normalizzazione grafica classica j -> i, v -> u se necessario per ricerca
+      return clean;
+    }
+
+    function lookupWithVariants(normToken) {
+      if (!normToken) return [];
+      const direct = MORPH_INDEX.get(normToken);
+      if (direct && direct.length > 0) return direct;
+
+      // Prova normalizzazione j->i e v->u (es. iam/jam, uita/vita)
+      const uv = normToken.replace(/j/g, 'i').replace(/v/g, 'u');
+      if (MORPH_INDEX.has(uv)) return MORPH_INDEX.get(uv);
+
+      const vu = normToken.replace(/j/g, 'i').replace(/^u([aeiou])/, 'v$1');
+      if (MORPH_INDEX.has(vu)) return MORPH_INDEX.get(vu);
+
+      return [];
+    }
+
+    function tokenizeText(inputText) {
+      const rawPieces = inputText.trim().split(/\s+/).filter(Boolean);
+      const tokens = [];
+
+      rawPieces.forEach((piece, position) => {
+        const leadingPunct = (piece.match(/^[^a-zA-ZāēīōūȳĀĒĪŌŪȲ]+/) || [''])[0];
+        const trailingPunct = (piece.match(/[^a-zA-ZāēīōūȳĀĒĪŌŪȲ]+$/) || [''])[0];
+        const normalized = normalizeLatinWord(piece);
+
+        if (!normalized) return;
+
+        // Gestione enclitica -que (es. senatus populusque -> populus + -que)
+        let baseToken = normalized;
+        let hasEncliticQue = false;
+        if (normalized.length > 4 && normalized.endsWith('que') && !MORPH_INDEX.has(normalized)) {
+          const candidateBase = normalized.slice(0, -3);
+          if (lookupWithVariants(candidateBase).length > 0) {
+            baseToken = candidateBase;
+            hasEncliticQue = true;
+          }
+        }
+
+        const readings = lookupWithVariants(baseToken).map((r, idx) => ({
+          ...r,
+          readingId: `${position}_${idx}`,
+          rawScore: 50,
+          probability: 50,
+          status: 'plausible', // 'selected' | 'plausible' | 'excluded'
+          reasons: [],
+          exclusions: []
+        }));
+
+        tokens.push({
+          position,
+          raw: piece,
+          normalized: baseToken,
+          hasEncliticQue,
+          leadingPunct,
+          trailingPunct,
+          readings,
+          syntacticRole: 'Da determinare',
+          clauseType: 'Principale'
+        });
+      });
+
+      return tokens;
+    }
+
+    function gendersMatch(g1, g2) {
+      if (!g1 || !g2) return true;
+      const a = g1.split('/');
+      const b = g2.split('/');
+      return a.some((x) => b.includes(x));
+    }
+
+    function isNominalReading(r) {
+      return (
+        r.pos === 'sostantivo' ||
+        r.pos === 'aggettivo' ||
+        r.pos === 'pronome' ||
+        r.mood === 'participio' ||
+        r.mood === 'gerundivo'
+      );
+    }
+
+    /**
+     * Motore principale di disambiguazione contestuale (0-100%) e analisi sintattica
+     */
+    function analyzeSentenceComplete(inputText) {
+      const tokens = tokenizeText(inputText);
+      const n = tokens.length;
+
+      if (n === 0) {
+        return { tokens: [], clauses: [], constructs: [] };
+      }
+
+      // -----------------------------------------------------------------------
+      // FASE A: Segmentazione in proposizioni (Principale / Subordinate)
+      // -----------------------------------------------------------------------
+      let currentClause = 'Proposizione Principale';
+      tokens.forEach((t, i) => {
+        if (i > 0 && (tokens[i - 1].trailingPunct.includes('.') || tokens[i - 1].trailingPunct.includes(';'))) {
+          currentClause = 'Proposizione Principale';
+        }
+        const isRel = t.readings.some((r) => r.pos === 'pronome' && r.isRelative);
+        const isSubConj = t.readings.some((r) => r.pos === 'congiunzione' && r.subordinating);
+
+        if (isRel && i > 0) {
+          currentClause = `Subordinata Relativa (introdotta da «${t.raw}»)`;
+        } else if (isSubConj && t.normalized !== 'cum') {
+          currentClause = `Subordinata (introdotta da «${t.raw}»)`;
+        } else if (t.normalized === 'cum') {
+          const next = tokens[i + 1];
+          const nextIsAbl = next && next.readings.some((r) => r.case === 'ablativo');
+          if (!nextIsAbl) {
+            currentClause = 'Subordinata con «cum» narrativo/temporale';
+          }
+        }
+        t.clauseType = currentClause;
+      });
+
+      // Se parola singola isolata: espone tutte le forme sincretiche con probabilità equa
+      if (n === 1) {
+        const single = tokens[0];
+        const count = single.readings.length;
+        if (count > 0) {
+          const equalProb = Math.round(100 / count);
+          single.readings.forEach((r) => {
+            r.probability = equalProb;
+            r.status = count === 1 ? 'selected' : 'plausible';
+            r.reasons.push(
+              count === 1
+                ? 'Forma morfologicamente univoca anche in isolamento.'
+                : `Forma sincretica/omografa: in assenza di contesto tutte le ${count} letture sono egualmente possibili.`
+            );
+          });
+          single.syntacticRole = count === 1 ? inferRoleFromReading(single.readings[0], false) : 'Ambiguità morfologica isolata';
+        }
+        return {
+          tokens,
+          clauses: [{ label: 'Parola isolata (analisi morfologica pura)', tokens: [single.raw] }],
+          constructs: []
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // FASE B: Identificazione dei verbi finiti, indefiniti e copulativi
+      // -----------------------------------------------------------------------
+      const pureFiniteVerbs = [];
+      tokens.forEach((t, idx) => {
+        const finite = t.readings.filter((r) => r.pos === 'verbo' && (r.mood === 'indicativo' || r.mood === 'congiuntivo' || r.mood === 'imperativo'));
+        const nonVerb = t.readings.filter((r) => r.pos !== 'verbo');
+        if (finite.length > 0 && nonVerb.length === 0) {
+          pureFiniteVerbs.push({ idx, token: t, readings: finite });
+        }
+      });
+
+      const hasInfinitive = tokens.some((t) => t.readings.some((r) => r.pos === 'verbo' && r.mood === 'infinito'));
+      const hasDeclarandi = pureFiniteVerbs.some((v) => v.readings.some((r) => r.declarandi));
+      const hasDativeVerb = pureFiniteVerbs.some((v) => v.readings.some((r) => r.dativeVerb));
+      const hasTransitiveVerb = pureFiniteVerbs.some((v) => v.readings.some((r) => r.trans));
+      const hasCopulativeVerb = pureFiniteVerbs.some((v) => v.readings.some((r) => r.copulative));
+
+      const hasPluralFiniteVerb = pureFiniteVerbs.some((v) => v.readings.some((r) => r.number === 'plurale'));
+      const hasSingularFiniteVerb = pureFiniteVerbs.some((v) => v.readings.some((r) => r.number === 'singolare'));
+
+      // -----------------------------------------------------------------------
+      // FASE C: Applicazione regole contestuali e aggiornamento punteggi
+      // -----------------------------------------------------------------------
+      for (let i = 0; i < n; i++) {
+        const curr = tokens[i];
+        const prev = i > 0 ? tokens[i - 1] : null;
+        const next = i < n - 1 ? tokens[i + 1] : null;
+
+        // 1. REGGENZA PREPOSIZIONALE (es. "in silva", "in silvam", "cum matronis")
+        if (curr.normalized === 'cum') {
+          const nextHasAbl = next && next.readings.some((r) => r.case === 'ablativo');
+          curr.readings.forEach((r) => {
+            if (nextHasAbl && r.pos === 'preposizione') {
+              r.rawScore += 45;
+              r.reasons.push(`Seguita da «${next.raw}» all’ablativo: preposizione di compagnia/modo (+ abl.).`);
+            } else if (nextHasAbl && r.pos === 'congiunzione') {
+              r.rawScore -= 45;
+              r.status = 'excluded';
+              r.exclusions.push(`Esclusa come congiunzione perché regge immediatamente «${next.raw}» all’ablativo.`);
+            }
+          });
+        }
+
+        const prevPrep = prev ? prev.readings.find((r) => r.pos === 'preposizione' && r.governs && r.status !== 'excluded') : null;
+        if (prevPrep) {
+          const allowed = prevPrep.governs;
+          curr.readings.forEach((r) => {
+            if (isNominalReading(r)) {
+              if (r.case && allowed.includes(r.case)) {
+                r.rawScore += 48;
+                r.reasons.push(`Reggenza preposizionale: «${prev.raw}» regge ${allowed.join(' o ')}; selezionato ${r.case}.`);
+              } else {
+                r.rawScore -= 48;
+                r.status = 'excluded';
+                r.exclusions.push(`Caso ${r.case || 'non compatibile'} escluso dalla preposizione «${prev.raw}» (+ ${allowed.join('/')}).`);
+              }
+            } else if (r.pos === 'verbo') {
+              r.rawScore -= 48;
+              r.status = 'excluded';
+              r.exclusions.push(`Forma verbale finita esclusa dopo la preposizione «${prev.raw}».`);
+            }
+          });
+        }
+
+        // 2. OMONIMIA NOME / VERBO (es. regis, ducis, pacis, bellum)
+        const hasNoun = curr.readings.some((r) => r.pos === 'sostantivo');
+        const hasFiniteVerb = curr.readings.some((r) => r.pos === 'verbo' && r.mood !== 'participio' && r.mood !== 'gerundivo');
+        if (hasNoun && hasFiniteVerb) {
+          const prevIsTu = prev && prev.normalized === 'tu';
+          if (prevIsTu) {
+            curr.readings.forEach((r) => {
+              if (r.pos === 'verbo' && r.person === '2ª' && r.number === 'singolare') {
+                r.rawScore += 50;
+                r.reasons.push('Concorda direttamente con il pronome soggetto «tu» (2ª pers. sing.).');
+              } else {
+                r.rawScore -= 45;
+                r.status = 'excluded';
+                r.exclusions.push('Esclusa per presenza del pronome soggetto «tu».');
+              }
+            });
+          } else if (pureFiniteVerbs.length > 0) {
+            curr.readings.forEach((r) => {
+              if (r.pos === 'verbo') {
+                r.rawScore -= 40;
+                r.status = 'excluded';
+                r.exclusions.push(`Nella proposizione è già presente il verbo finito «${pureFiniteVerbs[0].token.raw}».`);
+              } else if (r.pos === 'sostantivo') {
+                r.rawScore += 32;
+                r.reasons.push(`Funzione nominale favorita dalla presenza del predicato «${pureFiniteVerbs[0].token.raw}».`);
+              }
+            });
+          }
+        }
+      }
+
+      // 3. CONCORDANZA NOMINALE (Aggettivo / Pronome / Participio + Sostantivo)
+      for (let i = 0; i < n; i++) {
+        const curr = tokens[i];
+        const isModifier = curr.readings.some(
+          (r) => r.status !== 'excluded' && (r.pos === 'aggettivo' || r.pos === 'pronome' || r.mood === 'participio' || r.mood === 'gerundivo')
+        );
+        if (!isModifier) continue;
+
+        const neighbors = [i + 1 < n ? tokens[i + 1] : null, i - 1 >= 0 ? tokens[i - 1] : null].filter(Boolean);
+        const nounTok = neighbors.find((nb) => nb.readings.some((r) => r.status !== 'excluded' && r.pos === 'sostantivo'));
+
+        if (nounTok) {
+          const modActive = curr.readings.filter((r) => r.status !== 'excluded' && isNominalReading(r));
+          const nounActive = nounTok.readings.filter((r) => r.status !== 'excluded' && r.pos === 'sostantivo');
+
+          const shared = [];
+          for (const m of modActive) {
+            for (const s of nounActive) {
+              if (m.case === s.case && m.number === s.number && gendersMatch(m.gender, s.gender)) {
+                shared.push({ case: m.case, number: m.number, gender: s.gender });
+              }
+            }
+          }
+
+          if (shared.length > 0) {
+            curr.readings.forEach((m) => {
+              if (m.status === 'excluded' || !isNominalReading(m)) return;
+              const ok = shared.some((sh) => m.case === sh.case && m.number === sh.number && gendersMatch(m.gender, sh.gender));
+              if (ok) {
+                m.rawScore += 35;
+                m.reasons.push(`Concordanza in genere, numero e caso con il sostantivo «${nounTok.raw}».`);
+              } else {
+                m.rawScore -= 40;
+                m.status = 'excluded';
+                m.exclusions.push(`Non concorda in genere/numero/caso con «${nounTok.raw}».`);
+              }
+            });
+
+            nounTok.readings.forEach((s) => {
+              if (s.status === 'excluded' || s.pos !== 'sostantivo') return;
+              const ok = shared.some((sh) => s.case === sh.case && s.number === sh.number && gendersMatch(s.gender, sh.gender));
+              if (ok) {
+                s.rawScore += 35;
+                s.reasons.push(`Vincolo di accordo con il modificatore «${curr.raw}» (${s.gender}., ${s.number}, ${s.case}).`);
+              } else {
+                s.rawScore -= 40;
+                s.status = 'excluded';
+                s.exclusions.push(`Esclusa per mancato accordo con «${curr.raw}».`);
+              }
+            });
+          }
+        }
+      }
+
+      // 4. ACCORDO SOGGETTO-VERBO, GENITIVO VS DATIVO (-ae/-i) E TRANSITIVITÀ
+      const clearNomSubjects = tokens.filter((t) => {
+        const act = t.readings.filter((r) => r.status !== 'excluded' && isNominalReading(r));
+        return act.length === 1 && act[0].case === 'nominativo';
+      });
+
+      for (let i = 0; i < n; i++) {
+        const curr = tokens[i];
+        const prev = i > 0 ? tokens[i - 1] : null;
+        const next = i < n - 1 ? tokens[i + 1] : null;
+        const active = curr.readings.filter((r) => r.status !== 'excluded');
+
+        // A. Accordo con verbo finito plurale (es. "Matronae Romanae puellae parvae rosam dant")
+        if (hasPluralFiniteVerb && !hasSingularFiniteVerb) {
+          const canBeNomPl = active.some((r) => r.case === 'nominativo' && r.number === 'plurale');
+          // Se non c'è già un altro soggetto plurale univoco, promuove il nominativo plurale!
+          const otherPluralSubj = clearNomSubjects.some(
+            (s) => s.position !== i && s.readings.some((r) => r.status !== 'excluded' && r.number === 'plurale')
+          );
+
+          if (canBeNomPl && !otherPluralSubj) {
+            active.forEach((r) => {
+              if (r.case === 'nominativo' && r.number === 'plurale') {
+                r.rawScore += 42;
+                r.reasons.push(
+                  'Accordo Soggetto-Verbo: il predicato verbale è al plurale e la frase non ha altri soggetti plurali; promosso il Nominativo plurale.'
+                );
+              }
+            });
+          }
+        }
+
+        // B. Accordo con verbo finito singolare
+        if (hasSingularFiniteVerb && !hasPluralFiniteVerb) {
+          active.forEach((r) => {
+            if (r.case === 'nominativo' && r.number === 'plurale' && isNominalReading(r)) {
+              r.rawScore -= 38;
+              r.status = 'excluded';
+              r.exclusions.push('Nominativo plurale escluso perché il verbo finito della proposizione è al singolare.');
+            } else if (r.case === 'nominativo' && r.number === 'singolare' && isNominalReading(r)) {
+              const otherSgSubj = clearNomSubjects.some((s) => s.position !== i);
+              if (!otherSgSubj || hasCopulativeVerb) {
+                r.rawScore += 32;
+                r.reasons.push(
+                  hasCopulativeVerb && otherSgSubj
+                    ? 'Con verbo copulativo (sum), nominativo singolare selezionato come parte nominale.'
+                    : 'Accordo Soggetto-Verbo: nominativo singolare concordato con il verbo al singolare.'
+                );
+              }
+            }
+          });
+        }
+
+        // C. Disambiguazione Genitivo vs Dativo in -ae / -i per posizione, adiacenza e valenza verbale
+        active.forEach((r) => {
+          if (!isNominalReading(r)) return;
+
+          const prevIsNoun = prev && prev.readings.some((x) => x.status !== 'excluded' && x.pos === 'sostantivo');
+          const nextIsNoun = next && next.readings.some((x) => x.status !== 'excluded' && x.pos === 'sostantivo');
+
+          if (r.case === 'genitivo') {
+            // Es. "filia matronae", "puellae liber" (adiacenza a sostantivo reggente)
+            if ((prevIsNoun || nextIsNoun) && !hasDativeVerb) {
+              r.rawScore += 36;
+              r.reasons.push(
+                `Adiacenza nominale (${prevIsNoun ? `dopo «${prev.raw}»` : `prima di «${next.raw}»`}) senza verbo di termine: favorisce il Genitivo di specificazione.`
+              );
+            } else if (prevIsNoun || nextIsNoun) {
+              r.rawScore += 18;
+              r.reasons.push('Adiacente a un sostantivo: compatibile con il complemento di specificazione.');
+            }
+          }
+
+          if (r.case === 'dativo') {
+            // Es. "puellae rosam dant", "puellae librum do"
+            if (hasDativeVerb) {
+              r.rawScore += 42;
+              r.reasons.push(
+                'Valenza verbale: presenza di verbo di dare/dire/inviare (es. do, dico, mitto) che regge il Dativo di termine.'
+              );
+            }
+          }
+
+          if (r.case === 'accusativo') {
+            // Se c'è un verbo transitivo attivo e non è retto da preposizione
+            if (hasTransitiveVerb && !prevPrep) {
+              const isAmbigNomAcc = active.some((x) => x.case === 'nominativo' && x.number === r.number);
+              const otherSubjExists = clearNomSubjects.some((s) => s.position !== i);
+              if (!isAmbigNomAcc) {
+                r.rawScore += 38;
+                r.reasons.push('Reggenza transitiva: caso Accusativo selezionato come complemento oggetto diretto.');
+              } else if (otherSubjExists || (hasInfinitive && hasDeclarandi)) {
+                r.rawScore += 38;
+                r.reasons.push(
+                  hasInfinitive && hasDeclarandi
+                    ? 'Soggetto in Accusativo della proposizione infinitiva (AcI) retto dal verbo declarandi/sentiendi.'
+                    : 'Presenza di un soggetto nominativo distinto: disambiguato come Accusativo oggetto.'
+                );
+              }
+            }
+          }
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // FASE D: Normalizzazione percentuale (0-100%) e selezione lettura migliore
+      // -----------------------------------------------------------------------
+      for (const tok of tokens) {
+        if (tok.readings.length === 0) {
+          tok.syntacticRole = 'Lemma non censito';
+          continue;
+        }
+
+        // Clamping e conversione in probabilità normalizzata
+        const nonExcluded = tok.readings.filter((r) => r.status !== 'excluded');
+        const pool = nonExcluded.length > 0 ? nonExcluded : tok.readings;
+
+        const minScore = Math.min(...pool.map((r) => r.rawScore));
+        const shifted = pool.map((r) => Math.max(5, r.rawScore - minScore + 15));
+        const sumShifted = shifted.reduce((acc, v) => acc + v, 0);
+
+        pool.forEach((r, idx) => {
+          r.probability = Math.max(1, Math.min(99, Math.round((shifted[idx] / sumShifted) * 100)));
+        });
+
+        tok.readings.forEach((r) => {
+          if (r.status === 'excluded') {
+            r.probability = 0;
+          }
+        });
+
+        // Ordina per status e probabilità decrescente
+        tok.readings.sort((a, b) => {
+          if ((a.status === 'excluded') !== (b.status === 'excluded')) {
+            return a.status === 'excluded' ? 1 : -1;
+          }
+          return b.probability - a.probability;
+        });
+
+        const top = tok.readings[0];
+        if (top && top.status !== 'excluded') {
+          top.status = 'selected';
+          if (tok.readings.length === 1) top.probability = 100;
+          if (top.reasons.length === 0) {
+            top.reasons.push(
+              tok.readings.length === 1
+                ? 'Forma morfologicamente univoca confermata dal contesto.'
+                : 'Ipotesi più coerente con la struttura morfosintattica della frase.'
+            );
+          }
+          tok.syntacticRole = inferRoleFromReading(top, hasCopulativeVerb);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // FASE E: Rilevamento Costrutti Sintattici Avanzati (Ablativo Assoluto, AcI, Perifrastica)
+      // -----------------------------------------------------------------------
+      const constructs = detectAdvancedConstructs(tokens, hasDeclarandi, hasInfinitive);
+      const clauses = summarizeClauses(tokens);
+
+      return { tokens, clauses, constructs };
+    }
+
+    function inferRoleFromReading(r, hasCopulative) {
+      if (r.pos === 'verbo') {
+        if (r.mood === 'infinito') return 'Predicato (Infinito)';
+        if (r.mood === 'participio') return 'Participio congiunto / predicativo';
+        if (r.mood === 'gerundivo') return 'Gerundivo (attributivo / perifrastica)';
+        return 'Predicato Verbale';
+      }
+      if (r.pos === 'preposizione') return `Preposizione (+ ${r.governs ? r.governs.join('/') : ''})`;
+      if (r.pos === 'congiunzione') return 'Congiunzione';
+      if (r.pos === 'avverbio') return 'Avverbio';
+
+      switch (r.case) {
+        case 'nominativo':
+          return hasCopulative && r.pos === 'aggettivo' ? 'Parte Nominale' : 'Soggetto / Parte Nominale';
+        case 'genitivo':
+          return 'Compl. di Specificazione';
+        case 'dativo':
+          return 'Compl. di Termine';
+        case 'accusativo':
+          return 'Compl. Oggetto / Moto';
+        case 'vocativo':
+          return 'Compl. di Vocazione';
+        case 'ablativo':
+          return 'Compl. Indiretto (Ablativo)';
+        default:
+          return r.pos;
+      }
+    }
+
+    function detectAdvancedConstructs(tokens, hasDeclarandi, hasInfinitive) {
+      const constructs = [];
+
+      // 1. Ablativo Assoluto (Sostantivo/Pronome in Ablativo + Participio o Sostantivo predicativo in Ablativo)
+      for (let i = 0; i < tokens.length - 1; i++) {
+        const t1 = tokens[i];
+        const t2 = tokens[i + 1];
+        const r1 = t1.readings.find((r) => r.status === 'selected' && r.case === 'ablativo' && (r.pos === 'sostantivo' || r.pos === 'pronome'));
+        const r2Part = t2.readings.find((r) => r.status === 'selected' && r.case === 'ablativo' && r.mood === 'participio');
+        const r2Pred = t2.readings.find((r) => r.status === 'selected' && r.case === 'ablativo' && r.pos === 'sostantivo' && t2.normalized === 'duce');
+
+        // Verifica che non sia preceduto da preposizione (l'ablativo assoluto è senza preposizione)
+        const prevIsPrep = i > 0 && tokens[i - 1].readings.some((r) => r.status === 'selected' && r.pos === 'preposizione');
+
+        if (r1 && (r2Part || r2Pred) && !prevIsPrep && gendersMatch(r1.gender, (r2Part || r2Pred).gender) && r1.number === (r2Part || r2Pred).number) {
+          constructs.push({
+            type: 'Ablativo Assoluto',
+            span: `${t1.raw} ${t2.raw}`,
+            detail: r2Part
+              ? `Sintagma formato dal soggetto «${t1.raw}» (ablativo) e dal participio ${r2Part.tense} «${t2.raw}» concordato: esprime una circostanza temporale, causale o concessiva («dopo che / poiché...»).`
+              : `Ablativo assoluto nominale («${t1.raw} ${t2.raw}» = «sotto la guida di Cesare / essendo Cesare comandante»).`
+          });
+        }
+      }
+
+      // 2. Proposizione Infinitiva (Accusativo + Infinito - AcI)
+      if (hasDeclarandi && hasInfinitive) {
+        const regens = tokens.find((t) => t.readings.some((r) => r.status === 'selected' && r.declarandi));
+        const accSubj = tokens.find((t) => t.readings.some((r) => r.status === 'selected' && r.case === 'accusativo' && isNominalReading(r)));
+        const infVerb = tokens.find((t) => t.readings.some((r) => r.status === 'selected' && r.pos === 'verbo' && r.mood === 'infinito'));
+
+        if (regens && accSubj && infVerb) {
+          constructs.push({
+            type: 'Proposizione Infinitiva (Accusativo + Infinito)',
+            span: `${regens.raw} ... ${accSubj.raw} ... ${infVerb.raw}`,
+            detail: `Verbo reggente «${regens.raw}» (declarandi/sentiendi) seguito dal soggetto in accusativo «${accSubj.raw}» e dal predicato all’infinito «${infVerb.raw}» («che ${accSubj.raw}...»).`
+          });
+        }
+      }
+
+      // 3. Perifrastica Passiva (Gerundivo + voce di sum)
+      const gerundiveTok = tokens.find((t) => t.readings.some((r) => r.status === 'selected' && r.mood === 'gerundivo'));
+      const sumTok = tokens.find((t) => t.readings.some((r) => r.status === 'selected' && r.entryId === 'sum'));
+      if (gerundiveTok && sumTok) {
+        constructs.push({
+          type: 'Perifrastica Passiva (Idea di Dovere / Necessità)',
+          span: `${gerundiveTok.raw} ${sumTok.raw}`,
+          detail: `Costrutto formato dal gerundivo «${gerundiveTok.raw}» concordato con il soggetto e dal verbo «${sumTok.raw}»: esprime necessità o dovere («deve essere / bisogna che sia...»).`
+        });
+      }
+
+      return constructs;
+    }
+
+    function summarizeClauses(tokens) {
+      const map = new Map();
+      for (const t of tokens) {
+        if (!map.has(t.clauseType)) map.set(t.clauseType, []);
+        map.get(t.clauseType).push(t.raw);
+      }
+      return Array.from(map.entries()).map(([label, words]) => ({
+        label,
+        tokens: words
+      }));
+    }
+
+    // =========================================================================
+    // 5. FRASI CAMPIONE ORGANIZZATE PER FENOMENO GRAMMATICALE
+    // =========================================================================
+    const PRESET_CATEGORIES = [
+      {
+        id: 'amb_classic',
+        title: 'Ambiguità classiche (-ae / -i)',
+        sentences: [
+          'Matronae Romanae puellae parvae rosam dant.',
+          'Filia matronae in villa manet.',
+          'Puellae familiae laetae sunt.',
+          'matronae',
+          'familiae',
+          'puellae'
+        ]
+      },
+      {
+        id: 'prep_cases',
+        title: 'Casi e Preposizioni (1ª–5ª decl.)',
+        sentences: [
+          'Exercitus ducis in urbem venit.',
+          'Milites cum duce in silva pugnant.',
+          'Res publica magna est.',
+          'Bona res et spes certa.'
+        ]
+      },
+      {
+        id: 'verbs_hom',
+        title: 'Verbi, Gradi e Omonimie',
+        sentences: [
+          'Regis filius legem legit.',
+          'Tu regis populum Romanum.',
+          'Dux fortissimus hostes vicit.',
+          'regis',
+          'ducis'
+        ]
+      },
+      {
+        id: 'constructs',
+        title: 'Ablativo Assoluto, AcI, Perifrastica e Subordinate',
+        sentences: [
+          'Urbe capta, hostes pacem petunt.',
+          'Caesare duce, milites fortiter pugnant.',
+          'Video puellas in foro venire.',
+          'Carthago delenda est.',
+          'Milites, qui fortiter pugnant, patriam servant.'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 6. STATO APPLICAZIONE E RENDERING INTERFACCIA
+    // =========================================================================
+    const STATE = {
+      activeTab: 'analyzer',
+      readingFilter: 'all', // 'all' (tutte le forme sincretiche) | 'compatible' (sole letture compatibili)
+      activePresetCat: 'amb_classic',
+      inputText: 'Matronae Romanae puellae parvae rosam dant.',
+      analysisResult: null,
+      selectedTokenPos: 0,
+      lexSearch: '',
+      lexPosFilter: 'all',
+      selectedLexId: 'matrona'
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatShortMorph(r) {
+      if (r.pos === 'verbo') {
+        if (r.mood === 'infinito') return `Inf. ${r.tense} ${r.voice}`;
+        if (r.mood === 'gerundio') return `Gerundio (${r.note.replace('Gerundio ', '')})`;
+        if (r.mood === 'supino') return `Supino (${r.note})`;
+        if (r.mood === 'participio' || r.mood === 'gerundivo') {
+          return `${r.mood === 'gerundivo' ? 'Gerundivo' : `Part. ${r.tense}`} · ${CASE_SHORT[r.case]} ${r.number === 'singolare' ? 'sg.' : 'pl.'} (${r.gender}.)`;
+        }
+        return `${r.person} ${r.number === 'singolare' ? 'sg.' : 'pl.'} ${r.mood.slice(0, 3)}. ${r.tense} ${r.voice.slice(0, 3)}.`;
+      }
+      if (r.pos === 'preposizione') return `Prep. (+ ${r.governs ? r.governs.join('/') : ''})`;
+      if (r.pos === 'congiunzione') return 'Congiunzione';
+      if (r.pos === 'avverbio') return 'Avverbio';
+
+      const c = r.case ? CASE_SHORT[r.case] || r.case : '';
+      const num = r.number === 'singolare' ? 'sg.' : r.number === 'plurale' ? 'pl.' : r.number || '';
+      const gen = r.gender ? `(${r.gender}.)` : '';
+      return `${c} ${num} ${gen}`.trim();
+    }
+
+    function renderPresets() {
+      const catEl = document.getElementById('preset-cats');
+      const listEl = document.getElementById('preset-list');
+      const textarea = document.getElementById('latin-textarea');
+
+      catEl.innerHTML = PRESET_CATEGORIES.map((cat) => {
+        const active = cat.id === STATE.activePresetCat;
+        return `
+          <button
+            type="button"
+            data-cat="${cat.id}"
+            class="preset-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              active ? 'bg-rose-100 text-rose-950 border border-rose-300' : 'bg-stone-100 text-slate-600 hover:bg-stone-200 border border-transparent'
+            }"
+          >
+            ${escapeHtml(cat.title)}
+          </button>
+        `;
+      }).join('');
+
+      catEl.querySelectorAll('.preset-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          STATE.activePresetCat = btn.getAttribute('data-cat');
+          renderPresets();
+        });
+      });
+
+      const currentCat = PRESET_CATEGORIES.find((c) => c.id === STATE.activePresetCat) || PRESET_CATEGORIES[0];
+      listEl.innerHTML = currentCat.sentences
+        .map(
+          (sent) => `
+            <button
+              type="button"
+              data-sent="${escapeHtml(sent)}"
+              class="preset-sent-btn text-left px-3.5 py-2.5 rounded-xl text-sm font-latin font-semibold bg-[#F4EEFF] hover:bg-[#EAE0FC] text-zinc-900 border border-[#DFD2F7] transition cursor-pointer flex items-center justify-between gap-2"
+            >
+              <span>${escapeHtml(sent)}</span>
+              <span class="text-xs font-mono-tech text-violet-800 shrink-0">→</span>
+            </button>
+          `
+        )
+        .join('');
+
+      listEl.querySelectorAll('.preset-sent-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = btn.getAttribute('data-sent');
+          textarea.value = s;
+          runAnalysis(s);
+        });
+      });
+    }
+
+    function renderSyntaxOverview() {
+      const panel = document.getElementById('syntax-overview-panel');
+      const res = STATE.analysisResult;
+
+      if (!res || res.tokens.length === 0) {
+        panel.innerHTML = `
+          <h2 class="text-lg font-bold text-zinc-900 mb-2">Costrutti Sintattici &amp; Struttura del Periodo</h2>
+          <p class="text-sm text-zinc-500">Inserisci un testo latino per visualizzare la segmentazione proposizionale e i costrutti sintattici rilevati.</p>
+        `;
+        return;
+      }
+
+      const constructsHtml =
+        res.constructs.length > 0
+          ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-4">
+              ${res.constructs
+                .map(
+                  (c) => `
+                    <div class="rounded-xl border border-amber-300 bg-amber-50/80 p-4">
+                      <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-xs font-mono-tech font-bold uppercase tracking-wide text-amber-950">${escapeHtml(c.type)}</span>
+                        <span class="font-latin text-sm font-semibold text-zinc-900 bg-white px-2.5 py-0.5 rounded-lg border border-amber-200">
+                          «${escapeHtml(c.span)}»
+                        </span>
+                      </div>
+                      <p class="text-xs text-zinc-700 leading-relaxed">${escapeHtml(c.detail)}</p>
+                    </div>
+                  `
+                )
+                .join('')}
+            </div>`
+          : `<div class="mt-4 rounded-xl bg-[#FCFBFA] border border-[#E7E3DC] p-4 text-xs text-zinc-600">
+              Nessun costrutto speciale (Ablativo assoluto, Proposizione infinitiva AcI o Perifrastica passiva) rilevato nella frase corrente; la disambiguazione si basa su reggenza preposizionale, concordanza nominale, accordo soggetto-verbo e valenza verbale.
+            </div>`;
+
+      const clausesHtml = res.clauses
+        .map(
+          (cl) => `
+            <div class="rounded-xl bg-[#F4EEFF]/70 border border-[#DFD2F7] px-3.5 py-2 text-xs">
+              <span class="font-mono-tech font-bold text-violet-950">${escapeHtml(cl.label)}:</span>
+              <span class="font-latin text-base font-medium text-zinc-900 ml-1.5">${escapeHtml(cl.tokens.join(' '))}</span>
+            </div>
+          `
+        )
+        .join('');
+
+      panel.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F1EFEA] pb-3.5">
+          <div>
+            <h2 class="text-lg font-bold text-zinc-900">Costrutti Sintattici &amp; Struttura del Periodo</h2>
+            <p class="text-xs text-zinc-500">Riconoscimento automatico di subordinate, ablativo assoluto, infinitiva AcI e perifrastica passiva</p>
+          </div>
+          <span class="text-xs font-mono-tech font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950">
+            ${res.constructs.length} ${res.constructs.length === 1 ? 'costrutto' : 'costrutti'}
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-2.5 mt-4">${clausesHtml}</div>
+        ${constructsHtml}
+      `;
+    }
+
+    function renderInterlinear() {
+      const container = document.getElementById('interlinear-container');
+      const badge = document.getElementById('token-counter-badge');
+      const headerSummary = document.getElementById('header-token-summary');
+      const tokens = STATE.analysisResult ? STATE.analysisResult.tokens : [];
+
+      badge.textContent = `${tokens.length} ${tokens.length === 1 ? 'parola' : 'parole'}`;
+      headerSummary.textContent =
+        tokens.length === 0
+          ? 'Nessun token'
+          : `${tokens.length} ${tokens.length === 1 ? 'parola analizzata' : 'parole analizzate'} · ${STATE.analysisResult.constructs.length} costrutti`;
+
+      if (tokens.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-sm text-zinc-500">Nessuna parola da visualizzare.</div>`;
+        return;
+      }
+
+      container.innerHTML = tokens
+        .map((tok) => {
+          const isSelectedCard = tok.position === STATE.selectedTokenPos;
+          const totalReadings = tok.readings.length;
+          const topReading = tok.readings[0];
+
+          const borderClass = isSelectedCard
+            ? 'border-[#F28C38] ring-2 ring-[#F28C38]/20 bg-[#FFF9F4]'
+            : 'border-[#E7E3DC] hover:border-zinc-300 bg-[#FCFBFA]';
+
+          const ambBadge =
+            totalReadings > 1
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-amber-100 text-amber-900">
+                  ${totalReadings} forme
+                </span>`
+              : totalReadings === 1
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-emerald-100 text-emerald-800">
+                  Univoca
+                </span>`
+              : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-rose-100 text-rose-800">
+                  Ignota
+                </span>`;
+
+          return `
+            <button
+              type="button"
+              data-pos="${tok.position}"
+              class="interlinear-card text-left rounded-2xl border p-3.5 transition cursor-pointer flex flex-col justify-between ${borderClass}"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-latin text-xl font-bold text-zinc-900">${escapeHtml(tok.raw)}</span>
+                  ${ambBadge}
+                </div>
+
+                ${
+                  topReading
+                    ? `<div class="text-xs font-semibold text-zinc-900">
+                        ${escapeHtml(formatShortMorph(topReading))}
+                        ${tokens.length > 1 ? `<span class="font-mono-tech text-[11px] text-emerald-700 ml-1">(${topReading.probability}%)</span>` : ''}
+                      </div>
+                      <div class="text-xs text-zinc-600 font-latin mt-0.5">
+                        lemma: <strong>${escapeHtml(topReading.lemma.split(',')[0])}</strong>
+                      </div>`
+                    : `<div class="text-xs text-rose-700">Non nel dizionario</div>`
+                }
+              </div>
+
+              <div class="mt-2.5 pt-2 border-t border-[#EFECE6] text-[11px] font-medium text-zinc-600">
+                ${escapeHtml(tok.syntacticRole)}
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.interlinear-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          STATE.selectedTokenPos = Number(btn.getAttribute('data-pos'));
+          renderInterlinear();
+          renderWordDetail();
+        });
+      });
+    }
+
+    function renderWordDetail() {
+      const panel = document.getElementById('word-detail-panel');
+      const tokens = STATE.analysisResult ? STATE.analysisResult.tokens : [];
+      const tok = tokens[STATE.selectedTokenPos] || tokens[0];
+
+      if (!tok) {
+        panel.innerHTML = `<p class="text-sm text-zinc-500">Seleziona una parola per visualizzare l’analisi morfologica dettagliata.</p>`;
+        return;
+      }
+
+      if (tok.readings.length === 0) {
+        panel.innerHTML = `
+          <h3 class="text-xl font-latin font-bold text-zinc-900 mb-2">«${escapeHtml(tok.raw)}»</h3>
+          <p class="text-sm text-zinc-600">
+            Forma normalizzata: <strong class="font-mono-tech">${escapeHtml(tok.normalized)}</strong>. Questo lemma non è presente nel dizionario generativo corrente.
+          </p>
+        `;
+        return;
+      }
+
+      const visibleReadings =
+        STATE.readingFilter === 'compatible'
+          ? tok.readings.filter((r) => r.status !== 'excluded')
+          : tok.readings;
+
+      const listToRender = visibleReadings.length > 0 ? visibleReadings : tok.readings;
+
+      const readingsHtml = listToRender
+        .map((r) => {
+          const isWinner = r.status === 'selected';
+          const isExcluded = r.status === 'excluded';
+
+          const cardClass = isWinner
+            ? 'border-emerald-300 bg-emerald-50/60'
+            : isExcluded
+            ? 'border-[#E7E3DC] bg-[#FCFBFA] opacity-75'
+            : 'border-amber-200 bg-amber-50/50';
+
+          const barColor = isWinner ? 'bg-emerald-600' : isExcluded ? 'bg-zinc-400' : 'bg-[#F28C38]';
+          const explanationList = isExcluded ? r.exclusions : r.reasons;
+
+          return `
+            <div class="rounded-xl border p-3.5 ${cardClass}">
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <div>
+                  <span class="text-xs font-bold text-zinc-900">${escapeHtml(formatShortMorph(r))}</span>
+                  <span class="block text-xs font-latin text-zinc-700 mt-0.5">
+                    ${escapeHtml(r.entryHeader)} — <em>«${escapeHtml(r.meaning)}»</em>
+                  </span>
+                </div>
+                <span class="shrink-0 font-mono-tech text-xs font-semibold px-2 py-0.5 rounded-lg bg-white border border-[#E7E3DC] text-zinc-800">
+                  ${r.probability}%
+                </span>
+              </div>
+
+              <div class="w-full h-1.5 bg-zinc-200/80 rounded-full overflow-hidden my-2">
+                <div class="h-full ${barColor}" style="width: ${r.probability}%"></div>
+              </div>
+
+              ${
+                explanationList && explanationList.length > 0
+                  ? `<ul class="space-y-1 mt-1.5">
+                      ${explanationList
+                        .map(
+                          (txt) => `
+                            <li class="text-[11px] leading-snug ${isExcluded ? 'text-rose-800' : 'text-zinc-700'}">
+                              • ${escapeHtml(txt)}
+                            </li>
+                          `
+                        )
+                        .join('')}
+                    </ul>`
+                  : ''
+              }
+
+              <div class="mt-2 pt-2 border-t border-[#ECE8E1] flex justify-end">
+                <button
+                  type="button"
+                  data-lex-id="${escapeHtml(r.entryId)}"
+                  class="open-paradigm-btn text-[11px] font-semibold text-[#D9721F] hover:underline cursor-pointer"
+                >
+                  Apri paradigma completo →
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      panel.innerHTML = `
+        <div class="border-b border-[#F1EFEA] pb-3.5 mb-3.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-2xl font-latin font-bold text-zinc-900">${escapeHtml(tok.raw)}</h3>
+            <span class="text-[11px] font-mono-tech text-zinc-500">Token #${tok.position + 1}</span>
+          </div>
+          <p class="text-xs text-zinc-600 mt-1">
+            Ruolo: <strong class="text-zinc-900">${escapeHtml(tok.syntacticRole)}</strong> · <span class="text-zinc-500">${escapeHtml(tok.clauseType)}</span>
+            ${tok.hasEncliticQue ? ' · <span class="text-amber-800 font-semibold">(enclitica -que)</span>' : ''}
+          </p>
+
+          <!-- Filtro forme sincretiche vs compatibili -->
+          <div class="flex items-center gap-1.5 mt-3">
+            <button
+              type="button"
+              data-filter="all"
+              class="reading-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                STATE.readingFilter === 'all'
+                  ? 'bg-[#F4EEFF] text-violet-950 border border-[#DFD2F7]'
+                  : 'bg-[#FCFBFA] text-zinc-600 border border-[#E7E3DC] hover:bg-zinc-100'
+              }"
+            >
+              Tutte le forme (${tok.readings.length})
+            </button>
+            <button
+              type="button"
+              data-filter="compatible"
+              class="reading-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                STATE.readingFilter === 'compatible'
+                  ? 'bg-[#F4EEFF] text-violet-950 border border-[#DFD2F7]'
+                  : 'bg-[#FCFBFA] text-zinc-600 border border-[#E7E3DC] hover:bg-zinc-100'
+              }"
+            >
+              Solo compatibili (${tok.readings.filter((r) => r.status !== 'excluded').length})
+            </button>
           </div>
         </div>
-      `;
-    } else {
-      result.innerHTML="<p>Parola non trovata nel dizionario.</p>";
-    }
-  }
-}
-</script>
 
+        <div class="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+          ${readingsHtml}
+        </div>
+      `;
+
+      panel.querySelectorAll('.reading-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          STATE.readingFilter = btn.getAttribute('data-filter');
+          renderWordDetail();
+        });
+      });
+
+      panel.querySelectorAll('.open-paradigm-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          STATE.selectedLexId = btn.getAttribute('data-lex-id');
+          switchMainTab('lexicon');
+          renderLexiconExplorer();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. ESPLORATORE LESSICO E TABELLE PARADIGMI
+    // =========================================================================
+    function renderLexiconExplorer() {
+      const listEl = document.getElementById('lex-list-container');
+      const viewerEl = document.getElementById('lex-paradigm-container');
+      const q = STATE.lexSearch.trim().toLowerCase();
+      const filter = STATE.lexPosFilter;
+
+      const filtered = LEXICON_DB.filter((e) => {
+        const matchText =
+          !q ||
+          e.lemma.toLowerCase().includes(q) ||
+          e.meaning.toLowerCase().includes(q) ||
+          (e.genitive && e.genitive.toLowerCase().includes(q));
+        if (!matchText) return false;
+
+        if (filter === 'all') return true;
+        if (filter === 'decl1') return e.pos === 'sostantivo' && e.decl === 1;
+        if (filter === 'decl2') return e.pos === 'sostantivo' && e.decl === 2;
+        if (filter === 'decl3') return e.pos === 'sostantivo' && e.decl === 3;
+        if (filter === 'decl4') return e.pos === 'sostantivo' && e.decl === 4;
+        if (filter === 'decl5') return e.pos === 'sostantivo' && e.decl === 5;
+        if (filter === 'aggettivo') return e.pos === 'aggettivo';
+        if (filter === 'pronome') return e.pos === 'pronome';
+        if (filter === 'verbo') return e.pos === 'verbo';
+        if (filter === 'particella') return ['preposizione', 'congiunzione', 'avverbio'].includes(e.pos);
+        return true;
+      });
+
+      listEl.innerHTML =
+        filtered.length === 0
+          ? `<div class="p-4 text-xs text-zinc-500 border border-dashed border-[#E7E3DC] rounded-xl">Nessun lemma trovato.</div>`
+          : filtered
+              .map((e) => {
+                const active = e.id === STATE.selectedLexId;
+                return `
+                  <button
+                    type="button"
+                    data-id="${escapeHtml(e.id)}"
+                    class="lex-row-btn w-full text-left p-3 rounded-xl border transition cursor-pointer ${
+                      active ? 'bg-[#F28C38] text-white border-[#E07A27]' : 'bg-[#FCFBFA] hover:bg-[#F4EEFF]/60 text-zinc-900 border-[#E7E3DC]'
+                    }"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-latin font-bold text-sm">${escapeHtml(formatEntryLabel(e))}</span>
+                      <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-zinc-200/80 text-zinc-700'}">
+                        ${e._forms.length}
+                      </span>
+                    </div>
+                    <p class="text-xs mt-1 ${active ? 'text-white/90' : 'text-zinc-600'}">${escapeHtml(e.meaning)}</p>
+                  </button>
+                `;
+              })
+              .join('');
+
+      listEl.querySelectorAll('.lex-row-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          STATE.selectedLexId = btn.getAttribute('data-id');
+          renderLexiconExplorer();
+        });
+      });
+
+      const entry = LEXICON_DB.find((e) => e.id === STATE.selectedLexId) || filtered[0] || LEXICON_DB[0];
+      if (!entry) {
+        viewerEl.innerHTML = '';
+        return;
+      }
+
+      viewerEl.innerHTML = buildParadigmHtml(entry);
+    }
+
+    function buildParadigmHtml(e) {
+      const head = `
+        <div class="border-b border-[#E7E3DC] pb-3 mb-4">
+          <span class="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-[#D9721F]">Paradigma Generato</span>
+          <h3 class="text-xl font-latin font-bold text-zinc-900 mt-1">${escapeHtml(formatEntryLabel(e))}</h3>
+          <p class="text-xs sm:text-sm text-zinc-600 mt-0.5">Significato: <strong>${escapeHtml(e.meaning)}</strong></p>
+        </div>
+      `;
+
+      const forms = e._forms || [];
+
+      if (e.pos === 'sostantivo') {
+        const rows = CASES.map((c) => {
+          const sg = [...new Set(forms.filter((f) => f.case === c && f.number === 'singolare').map((f) => f.surface))].join(' / ');
+          const pl = [...new Set(forms.filter((f) => f.case === c && f.number === 'plurale').map((f) => f.surface))].join(' / ');
+          return `
+            <tr class="border-b border-[#EFECE6] last:border-0">
+              <td class="py-2 px-3 text-xs font-semibold text-zinc-600 capitalize">${c}</td>
+              <td class="py-2 px-3 font-latin text-base font-semibold text-zinc-900">${escapeHtml(sg || '—')}</td>
+              <td class="py-2 px-3 font-latin text-base font-semibold text-zinc-900">${escapeHtml(pl || '—')}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `${head}
+          <table class="w-full text-left bg-white rounded-xl border border-[#E7E3DC] overflow-hidden">
+            <thead class="bg-[#F9F7F4] border-b border-[#E7E3DC] text-xs font-mono-tech uppercase text-zinc-600">
+              <tr><th class="py-2 px-3">Caso</th><th class="py-2 px-3">Singolare</th><th class="py-2 px-3">Plurale</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      }
+
+      if (e.pos === 'aggettivo') {
+        const renderNum = (label, num) => {
+          const rows = CASES.map((c) => {
+            const m = forms.find((f) => f.case === c && f.number === num && f.gender === 'm')?.surface || '—';
+            const f = forms.find((f) => f.case === c && f.number === num && f.gender === 'f')?.surface || '—';
+            const n = forms.find((f) => f.case === c && f.number === num && f.gender === 'n')?.surface || '—';
+            return `
+              <tr class="border-b border-[#EFECE6] last:border-0">
+                <td class="py-1.5 px-2.5 text-xs font-semibold text-zinc-600">${CASE_SHORT[c]}</td>
+                <td class="py-1.5 px-2.5 font-latin text-sm font-semibold text-zinc-900">${escapeHtml(m)}</td>
+                <td class="py-1.5 px-2.5 font-latin text-sm font-semibold text-zinc-900">${escapeHtml(f)}</td>
+                <td class="py-1.5 px-2.5 font-latin text-sm font-semibold text-zinc-900">${escapeHtml(n)}</td>
+              </tr>
+            `;
+          }).join('');
+          return `
+            <div>
+              <h4 class="text-xs font-mono-tech font-bold uppercase text-zinc-600 mb-1.5">${label}</h4>
+              <table class="w-full text-left bg-white rounded-xl border border-[#E7E3DC] overflow-hidden">
+                <thead class="bg-[#F9F7F4] border-b border-[#E7E3DC] text-[11px] font-mono-tech uppercase text-zinc-600">
+                  <tr><th class="py-1.5 px-2.5">Caso</th><th class="py-1.5 px-2.5">M.</th><th class="py-1.5 px-2.5">F.</th><th class="py-1.5 px-2.5">N.</th></tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          `;
+        };
+        return `${head}<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${renderNum('Singolare', 'singolare')}${renderNum('Plurale', 'plurale')}</div>`;
+      }
+
+      if (e.pos === 'verbo') {
+        const tenses = ['presente', 'imperfetto', 'futuro semplice', 'perfetto', 'piuccheperfetto', 'futuro anteriore'];
+        const buildMoodTable = (moodTitle, moodKey, voiceKey) => {
+          const rows = PERSONS.map((slot) => {
+            const cells = tenses
+              .map((t) => {
+                const hit = forms.find((f) => f.mood === moodKey && f.voice === voiceKey && f.tense === t && f.person === slot.p && f.number === slot.n);
+                return `<td class="py-1.5 px-2 font-latin text-xs font-semibold text-zinc-900">${escapeHtml(hit ? hit.surface : '—')}</td>`;
+              })
+              .join('');
+            return `<tr class="border-b border-[#EFECE6] last:border-0"><td class="py-1.5 px-2 text-xs font-semibold text-zinc-600">${slot.label}</td>${cells}</tr>`;
+          }).join('');
+
+          return `
+            <div class="mb-4">
+              <h4 class="text-xs font-mono-tech font-bold uppercase text-zinc-700 mb-1.5">${moodTitle}</h4>
+              <div class="overflow-x-auto bg-white rounded-xl border border-[#E7E3DC]">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-[#F9F7F4] border-b border-[#E7E3DC] text-[10px] font-mono-tech uppercase text-zinc-600">
+                    <tr>
+                      <th class="py-1.5 px-2">Pers.</th>
+                      <th class="py-1.5 px-2">Pres.</th>
+                      <th class="py-1.5 px-2">Impf.</th>
+                      <th class="py-1.5 px-2">Fut. S.</th>
+                      <th class="py-1.5 px-2">Perf.</th>
+                      <th class="py-1.5 px-2">Ppf.</th>
+                      <th class="py-1.5 px-2">Fut. A.</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        };
+
+        const indefForms = [...new Set(forms.filter((f) => ['infinito', 'imperativo', 'gerundio', 'supino'].includes(f.mood)).map((f) => `${f.surface} (${f.mood})`))];
+
+        return `
+          ${head}
+          ${buildMoodTable('Indicativo Attivo', 'indicativo', 'attiva')}
+          ${buildMoodTable('Congiuntivo Attivo', 'congiuntivo', 'attiva')}
+          ${
+            indefForms.length > 0
+              ? `<div class="bg-white rounded-xl border border-[#E7E3DC] p-3 text-xs text-zinc-700">
+                  <strong>Forme principali di Infinito, Imperativo, Gerundio e Supino:</strong>
+                  <div class="font-latin text-sm text-zinc-900 mt-1">${escapeHtml(indefForms.join(' · '))}</div>
+                </div>`
+              : ''
+          }
+        `;
+      }
+
+      return `
+        ${head}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${forms
+            .map(
+              (f) => `
+                <div class="bg-white rounded-xl border border-[#E7E3DC] p-2.5 flex items-center justify-between gap-2">
+                  <span class="font-latin text-base font-bold text-zinc-900">${escapeHtml(f.surface)}</span>
+                  <span class="text-xs text-zinc-600">${escapeHtml(f.case ? `${f.case} ${f.number || ''} (${f.gender || ''})` : f.note || '')}</span>
+                </div>
+              `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function switchMainTab(tab) {
+      STATE.activeTab = tab;
+      const vAnalyzer = document.getElementById('view-analyzer');
+      const vSyntax = document.getElementById('view-syntax');
+      const vLexicon = document.getElementById('view-lexicon');
+
+      const bAnalyzer = document.getElementById('nav-analyzer');
+      const bSyntax = document.getElementById('nav-syntax');
+      const bLexicon = document.getElementById('nav-lexicon');
+
+      const activeClass = 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white text-zinc-900 border border-[#E7E3DC] shadow-2xs transition cursor-pointer shrink-0';
+      const idleClass = 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-white/70 hover:text-zinc-900 border border-transparent transition cursor-pointer shrink-0';
+
+      vAnalyzer.classList.toggle('hidden', tab !== 'analyzer');
+      vSyntax.classList.toggle('hidden', tab !== 'syntax');
+      vLexicon.classList.toggle('hidden', tab !== 'lexicon');
+
+      bAnalyzer.className = tab === 'analyzer' ? activeClass : idleClass;
+      bSyntax.className = tab === 'syntax' ? activeClass : idleClass;
+      bLexicon.className = tab === 'lexicon' ? activeClass : idleClass;
+    }
+
+    function runAnalysis(text) {
+      STATE.inputText = text;
+      STATE.analysisResult = analyzeSentenceComplete(text);
+      STATE.selectedTokenPos = 0;
+      renderSyntaxOverview();
+      renderInterlinear();
+      renderWordDetail();
+    }
+
+    // =========================================================================
+    // 8. INIZIALIZZAZIONE EVENTI DOM
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('stats-lemmas').textContent = String(LEXICON_DB.length);
+      document.getElementById('stats-forms').textContent = String(TOTAL_GENERATED_FORMS);
+
+      renderPresets();
+      renderLexiconExplorer();
+
+      const form = document.getElementById('analyze-form');
+      const textarea = document.getElementById('latin-textarea');
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runAnalysis(textarea.value);
+      });
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        textarea.value = '';
+        textarea.focus();
+        runAnalysis('');
+      });
+
+      // Tastiera macron
+      document.querySelectorAll('.macron-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ch = btn.getAttribute('data-char');
+          const start = textarea.selectionStart || textarea.value.length;
+          const end = textarea.selectionEnd || textarea.value.length;
+          textarea.value = textarea.value.slice(0, start) + ch + textarea.value.slice(end);
+          textarea.focus();
+          textarea.setSelectionRange(start + ch.length, start + ch.length);
+        });
+      });
+
+      document.getElementById('nav-analyzer').addEventListener('click', () => switchMainTab('analyzer'));
+      document.getElementById('nav-syntax').addEventListener('click', () => switchMainTab('syntax'));
+      document.getElementById('nav-lexicon').addEventListener('click', () => switchMainTab('lexicon'));
+
+      document.getElementById('lex-search').addEventListener('input', (e) => {
+        STATE.lexSearch = e.target.value;
+        renderLexiconExplorer();
+      });
+
+      document.getElementById('lex-pos-filter').addEventListener('change', (e) => {
+        STATE.lexPosFilter = e.target.value;
+        renderLexiconExplorer();
+      });
+
+      // Analisi iniziale all'apertura
+      runAnalysis(textarea.value);
+    });
+  </script>
 </body>
 </html>
